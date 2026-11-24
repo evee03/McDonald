@@ -221,6 +221,8 @@ const translations: Record<string, Partial<Record<KioskLanguage, string>>> = {
   'Koszyk pusty': { en: 'Cart is empty', de: 'Warenkorb leer', ua: 'Кошик порожній' },
   '1 produkt': { en: '1 item', de: '1 Artikel', ua: '1 товар' },
   'produkty/produktów': { en: 'items', de: 'Artikel', ua: 'товарів' },
+  'produkty': { en: 'items', de: 'Artikel', ua: 'товари' },
+  'produktów': { en: 'items', de: 'Artikel', ua: 'товарів' },
   'Obniża położenie elementów ekranu': { en: 'Lowers screen elements', de: 'Senkt Bildschirmelemente ab', ua: 'Опускає елементи екрана' },
   'Przywróć ekran': { en: 'Restore screen', de: 'Bildschirm wiederherstellen', ua: 'Відновити екран' },
   'Obniż ekran': { en: 'Lower screen', de: 'Bildschirm absenken', ua: 'Опустити екран' },
@@ -468,6 +470,18 @@ const translations: Record<string, Partial<Record<KioskLanguage, string>>> = {
 
 export const translate = (text: string, language: KioskLanguage): string =>
   translations[text]?.[language] || text;
+
+/**
+ * Wybiera polską formę liczebnika: 1 produkt, 2–4 / 22–24 produkty, 5–21 / 25+ produktów.
+ * Zwraca klucz źródłowy, który następnie tłumaczy t().
+ */
+export const pluralPl = (count: number, one: string, few: string, many: string): string => {
+  if (count === 1) return one;
+  const lastDigit = count % 10;
+  const lastTwoDigits = count % 100;
+  if (lastDigit >= 2 && lastDigit <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14)) return few;
+  return many;
+};
 
 export const useT = () => {
   const language = useKioskStore((state) => state.currentLanguage);

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useKioskStore } from '../../store/kioskStore';
 import { eventLogger } from '../../logger/eventLogger';
-import { getComboProductLabel, frySauces, comboDrinks, comboExtras } from '../../data/products';
+import { getComboProductLabel, getComboBasePrice, frySauces, comboDrinks, comboExtras } from '../../data/products';
 import { BottomBar } from '../common/BottomBar';
 import { VisualIcon } from '../common/VisualIcon';
 import { IngredientIcon } from '../common/IngredientIcon';
@@ -58,8 +58,7 @@ export const ComboBuilderScreen: React.FC = () => {
 
   // Obliczenie bieżącej ceny zestawu
   const currentSize = tempCombo.size || (isVersionB ? undefined : 'standard');
-  let currentPrice = tempCombo.baseProduct.price + 12.80;
-  if (currentSize === 'large') currentPrice += 3.00;
+  let currentPrice = getComboBasePrice(tempCombo.baseProduct.price, currentSize);
   if (tempCombo.sauce?.priceAdd) currentPrice += tempCombo.sauce.priceAdd;
   if (tempCombo.drink?.priceAdd) currentPrice += tempCombo.drink.priceAdd;
   if (tempCombo.extra?.priceAdd) currentPrice += tempCombo.extra.priceAdd;
@@ -138,7 +137,10 @@ export const ComboBuilderScreen: React.FC = () => {
                   <button
                     type="button"
                     className="combo-nutrition-link-inline"
-                    onClick={() => navigateTo('allergens', 'AOI_cel', 'Wartości odżywcze')}
+                    onClick={(e) => {
+                      eventLogger.logTouch('AOI_cel', 'Składniki i alergeny (nagłówek zestawu)', e, 'combo-builder');
+                      navigateTo('allergens', 'AOI_cel', 'Wartości odżywcze');
+                    }}
                     data-aoi="AOI_cel"
                     title={t('Wartości odżywcze i składniki')}
                   >
@@ -297,7 +299,7 @@ export const ComboBuilderScreen: React.FC = () => {
                       <span className="combo-badge-new">{t('Nowość!')}</span>
                       <div className="choice-visual"><VisualIcon kind="meal" label="Zestaw standardowy" /></div>
                       <strong className="choice-name">{t('Zestaw Standardowy')}</strong>
-                      <div className="choice-price">{formatPrice(tempCombo.baseProduct.price + 12.80)} zł</div>
+                      <div className="choice-price">{formatPrice(getComboBasePrice(tempCombo.baseProduct.price, 'standard'))} zł</div>
                     </div>
 
                     <div
@@ -312,7 +314,7 @@ export const ComboBuilderScreen: React.FC = () => {
                       <span className="combo-badge-new">{t('Nowość!')}</span>
                       <div className="choice-visual"><VisualIcon kind="meal" label="Zestaw powiększony" /></div>
                       <strong className="choice-name">{t('Zestaw Powiększony')}</strong>
-                      <div className="choice-price">{formatPrice(tempCombo.baseProduct.price + 12.80 + 3.00)} zł</div>
+                      <div className="choice-price">{formatPrice(getComboBasePrice(tempCombo.baseProduct.price, 'large'))} zł</div>
                     </div>
                   </div>
                 </div>
@@ -631,7 +633,11 @@ export const ComboBuilderScreen: React.FC = () => {
                     <button
                       type="button"
                       className="btn-secondary-control combo-quantity-button"
-                      onClick={() => setComboQuantity((quantity) => Math.max(1, quantity - 1))}
+                      onClick={(e) => {
+                        eventLogger.logTouch('AOI_cel', `Zmniejsz liczbę zestawów (${comboQuantity} -> ${Math.max(1, comboQuantity - 1)})`, e, 'combo-builder');
+                        setComboQuantity((quantity) => Math.max(1, quantity - 1));
+                      }}
+                      data-aoi="AOI_cel"
                       disabled={comboQuantity <= 1}
                       aria-label={t('Zmniejsz liczbę zestawów')}
                       title={t('Zmniejsz liczbę zestawów')}
@@ -643,7 +649,11 @@ export const ComboBuilderScreen: React.FC = () => {
                     <button
                       type="button"
                       className="btn-secondary-control combo-quantity-button"
-                      onClick={() => setComboQuantity((quantity) => Math.min(9, quantity + 1))}
+                      onClick={(e) => {
+                        eventLogger.logTouch('AOI_cel', `Zwiększ liczbę zestawów (${comboQuantity} -> ${Math.min(9, comboQuantity + 1)})`, e, 'combo-builder');
+                        setComboQuantity((quantity) => Math.min(9, quantity + 1));
+                      }}
+                      data-aoi="AOI_cel"
                       disabled={comboQuantity >= 9}
                       aria-label={t('Zwiększ liczbę zestawów')}
                       title={t('Zwiększ liczbę zestawów')}
@@ -723,7 +733,7 @@ export const ComboBuilderScreen: React.FC = () => {
                     <span className="combo-badge-new">{t('Nowość!')}</span>
                     <div className="choice-visual"><VisualIcon kind="meal" label="Zestaw standardowy" /></div>
                     <strong className="choice-name">{t('Zestaw Standardowy')}</strong>
-                    <div className="choice-price">{formatPrice(tempCombo.baseProduct.price + 12.80)} zł</div>
+                    <div className="choice-price">{formatPrice(getComboBasePrice(tempCombo.baseProduct.price, 'standard'))} zł</div>
                   </div>
 
                   <div
@@ -738,7 +748,7 @@ export const ComboBuilderScreen: React.FC = () => {
                     <span className="combo-badge-new">{t('Nowość!')}</span>
                     <div className="choice-visual"><VisualIcon kind="meal" label="Zestaw powiększony" /></div>
                     <strong className="choice-name">{t('Zestaw Powiększony')}</strong>
-                    <div className="choice-price">{formatPrice(tempCombo.baseProduct.price + 12.80 + 3.00)} zł</div>
+                    <div className="choice-price">{formatPrice(getComboBasePrice(tempCombo.baseProduct.price, 'large'))} zł</div>
                   </div>
                 </div>
               </div>
@@ -1115,7 +1125,7 @@ export const ComboBuilderScreen: React.FC = () => {
               </div>
               <div className="remove-item-info">
                 <span className="remove-item-name">
-                  {(comboStep === 6 ? comboQuantity : 1)}× {t(comboTitle)}
+                  {(comboStep === 6 ? comboQuantity : 1)}× {comboTitle}
                 </span>
                 <span className="remove-item-price">
                   {formatPrice(currentPrice * (comboStep === 6 ? comboQuantity : 1))} zł

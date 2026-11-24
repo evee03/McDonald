@@ -16,6 +16,7 @@ import type {
   ComboOption,
 } from '../data/products';
 import { eventLogger, type StandardAOI } from '../logger/eventLogger';
+import { getComboBasePrice } from '../data/products';
 
 export type ScreenId =
   | 'welcome'
@@ -370,9 +371,8 @@ export const useKioskStore = create<KioskState>((set, get) => ({
     const normalizedQuantity = Math.max(1, Math.min(9, Math.round(quantity)));
 
     // Obliczenie ceny zestawu
-    // Zestaw bazowo kosztuje bazowy produkt + 12.80 zł, duży + 3.00 zł
-    let price = tempCombo.baseProduct.price + 12.80;
-    if (size === 'large') price += 3.00;
+    // Cena bazowa zestawu wg cennika z data/products.ts
+    let price = getComboBasePrice(tempCombo.baseProduct.price, size);
     if (tempCombo.sauce.priceAdd) price += tempCombo.sauce.priceAdd;
     if (tempCombo.drink.priceAdd) price += tempCombo.drink.priceAdd;
     if (tempCombo.extra?.priceAdd) price += tempCombo.extra.priceAdd;

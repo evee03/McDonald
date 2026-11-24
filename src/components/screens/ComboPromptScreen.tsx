@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useKioskStore } from '../../store/kioskStore';
 import { eventLogger } from '../../logger/eventLogger';
 import { Header } from '../common/Header';
@@ -22,8 +22,12 @@ export const ComboPromptScreen: React.FC = () => {
 
   const isVersionB = interfaceVersion === 'B';
 
+  // Nawigacja jako efekt, a nie w trakcie renderowania
+  useEffect(() => {
+    if (!selectedProduct) navigateTo('menu');
+  }, [selectedProduct, navigateTo]);
+
   if (!selectedProduct) {
-    navigateTo('menu');
     return null;
   }
 
@@ -59,7 +63,7 @@ export const ComboPromptScreen: React.FC = () => {
 
   return (
     <div className="kiosk-page-view combo-prompt-page">
-      <Header title={t(selectedProduct.name)} />
+      <Header title={selectedProduct.name} />
 
       <main className="combo-prompt-body">
         <h1 className="prompt-headline">{t('A może z dodatkami jako Zestaw?')}</h1>

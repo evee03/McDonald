@@ -1,5 +1,5 @@
 import React from 'react';
-import { useT } from '../../i18n';
+import { pluralPl, useT } from '../../i18n';
 import { eventLogger } from '../../logger/eventLogger';
 import type { FontSizeLevel } from '../../store/kioskStore';
 import { useKioskStore } from '../../store/kioskStore';
@@ -67,7 +67,7 @@ export const BottomBar: React.FC = () => {
                     ? t('Koszyk pusty')
                     : count === 1
                       ? t('1 produkt')
-                      : `${count} ${t('produkty/produktów')}`}
+                      : `${count} ${t(pluralPl(count, 'produkt', 'produkty', 'produktów'))}`}
                 </span>
                 <span className="bb-b-cart-price">{formatPrice(total)} zł</span>
               </div>

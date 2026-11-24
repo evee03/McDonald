@@ -84,7 +84,7 @@ export const CartScreen: React.FC = () => {
               type="button"
               className="btn-empty-return"
               onClick={handleAddMoreProducts}
-              data-aoi="AOI_cel"
+              data-aoi={isVersionB ? 'AOI_wstecz' : 'AOI_cel'}
             >
               {t('Wróć do menu i dodaj produkty')}
             </button>

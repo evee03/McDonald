@@ -1,5 +1,5 @@
 import React from 'react';
-import { useT } from '../../i18n';
+import { pluralPl, useT } from '../../i18n';
 import { eventLogger } from '../../logger/eventLogger';
 import { useKioskStore } from '../../store/kioskStore';
 import { formatPrice } from '../../utils/formatPrice';
@@ -217,7 +217,7 @@ export const ProductAddedModal: React.FC = () => {
         <div className="added-cart-total-bar-b">
           <div className="added-total-label-b">
             <span>{t('Razem w koszyku')}</span>
-            <span className="added-total-count-b">({count} {count === 1 ? t('pozycja') : count < 5 ? t('pozycje') : t('pozycji')})</span>
+            <span className="added-total-count-b">({count} {t(pluralPl(count, 'pozycja', 'pozycje', 'pozycji'))})</span>
           </div>
           <span className="added-total-price-b">{formatPrice(total)} zł</span>
         </div>

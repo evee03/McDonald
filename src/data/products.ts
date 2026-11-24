@@ -387,3 +387,10 @@ export const upsellProducts = [
   'sprite', 'crispy-strips-5', 'crispy-strips-3',
   'cola-zero', 'apple-pie', 'cheeseburger', 'sundae-caramel',
 ];
+
+// Cennik zestawów: zestaw = cena produktu bazowego + dopłata, powiększony + dodatkowa dopłata
+export const COMBO_SURCHARGE = 12.80;
+export const COMBO_LARGE_SURCHARGE = 3.00;
+
+export const getComboBasePrice = (baseProductPrice: number, size?: 'standard' | 'large'): number =>
+  baseProductPrice + COMBO_SURCHARGE + (size === 'large' ? COMBO_LARGE_SURCHARGE : 0);

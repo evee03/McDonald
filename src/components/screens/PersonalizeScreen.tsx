@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useKioskStore } from '../../store/kioskStore';
 import { eventLogger } from '../../logger/eventLogger';
 import { Header } from '../common/Header';
@@ -23,8 +23,12 @@ export const PersonalizeScreen: React.FC = () => {
 
   const isVersionB = interfaceVersion === 'B';
 
+  // Nawigacja jako efekt, a nie w trakcie renderowania
+  useEffect(() => {
+    if (!selectedProduct) goBack();
+  }, [selectedProduct, goBack]);
+
   if (!selectedProduct) {
-    goBack();
     return null;
   }
 

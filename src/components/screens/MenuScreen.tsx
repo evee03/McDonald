@@ -157,11 +157,27 @@ export const MenuScreen: React.FC = () => {
   };
 
   const isVersionB = interfaceVersion === 'B';
-  const normalizeSearch = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
-  const searchResults = searchQuery.trim()
-    ? products.filter((product) => normalizeSearch(t(product.name)).includes(normalizeSearch(searchQuery.trim())))
+  // NFD nie rozk\u0142ada litery \u201e\u0142\u201d, wi\u0119c zamieniamy j\u0105 r\u0119cznie (np. \u201esalatka\u201d \u2192 \u201eSa\u0142atka\u201d)
+  const normalizeSearch = (value: string) => value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\u0142/g, 'l')
+    .replace(/\u0141/g, 'L')
+    .toLocaleLowerCase();
+  const normalizedQuery = normalizeSearch(searchQuery.trim());
+  // Klawiatura ekranowa ma tylko litery \u0142aci\u0144skie \u2014 dopasowujemy te\u017c do nazwy oryginalnej (np. przy j\u0119zyku UA)
+  const searchResults = normalizedQuery
+    ? products.filter((product) =>
+      normalizeSearch(t(product.name)).includes(normalizedQuery) ||
+      normalizeSearch(product.name).includes(normalizedQuery))
     : [];
   const appendSearchText = (value: string) => setSearchQuery((query) => `${query}${value}`);
+  const logSearchTouch = (description: string, e: React.MouseEvent) =>
+    eventLogger.logTouch('AOI_cel', description, e, 'menu', { query: searchQuery });
+  const handleKeyPress = (value: string, description: string, e: React.MouseEvent) => {
+    logSearchTouch(description, e);
+    appendSearchText(value);
+  };
 
   // Utrzymanie stabilnego przewijania na górze przy wpisywaniu wyszukiwania (zapobiega przeskakiwaniu)
   useEffect(() => {
@@ -273,7 +289,10 @@ export const MenuScreen: React.FC = () => {
                     <button
                       type="button"
                       className="menu-b-no-results-clear-btn"
-                      onClick={() => setSearchQuery('')}
+                      onClick={(e) => {
+                        logSearchTouch('Brak wyników: Pokaż całe menu', e);
+                        setSearchQuery('');
+                      }}
                       data-aoi="AOI_cel"
                     >
                       {t('Pokaż całe menu')}
@@ -458,7 +477,11 @@ export const MenuScreen: React.FC = () => {
                   value={searchQuery}
                   readOnly
                   onFocus={() => setIsKeyboardOpen(true)}
-                  onClick={() => setIsKeyboardOpen(true)}
+                  onClick={(e) => {
+                    logSearchTouch('Pole wyszukiwania', e);
+                    setIsKeyboardOpen(true);
+                  }}
+                  data-aoi="AOI_cel"
                   placeholder={t('Wpisz nazwę produktu')}
                   autoComplete="off"
                   aria-haspopup="true"
@@ -471,8 +494,10 @@ export const MenuScreen: React.FC = () => {
                     aria-label={t('Wyczyść wyszukiwanie')}
                     onClick={(e) => {
                       e.stopPropagation();
+                      logSearchTouch('Wyczyść wyszukiwanie (×)', e);
                       setSearchQuery('');
                     }}
+                    data-aoi="AOI_cel"
                   >
                     ×
                   </button>
@@ -481,7 +506,10 @@ export const MenuScreen: React.FC = () => {
               <button
                 type="button"
                 className={`menu-b-sheet-toggle ${isKeyboardOpen ? 'open' : ''}`}
-                onClick={() => setIsKeyboardOpen((prev) => !prev)}
+                onClick={(e) => {
+                  logSearchTouch(isKeyboardOpen ? 'Schowaj klawiaturę (Szukaj)' : 'Otwórz klawiaturę (Szukaj)', e);
+                  setIsKeyboardOpen((prev) => !prev);
+                }}
                 aria-expanded={isKeyboardOpen}
                 title={isKeyboardOpen ? t('Schowaj klawiaturę') : t('Otwórz klawiaturę')}
                 data-aoi="AOI_cel"
@@ -503,7 +531,8 @@ export const MenuScreen: React.FC = () => {
                     type="button"
                     key={letter}
                     className="menu-b-key"
-                    onClick={() => appendSearchText(letter)}
+                    onClick={(e) => handleKeyPress(letter, `Klawiatura ekranowa: ${letter.toUpperCase()}`, e)}
+                    data-aoi="AOI_cel"
                   >
                     {letter.toUpperCase()}
                   </button>
@@ -516,7 +545,8 @@ export const MenuScreen: React.FC = () => {
                     type="button"
                     key={letter}
                     className="menu-b-key"
-                    onClick={() => appendSearchText(letter)}
+                    onClick={(e) => handleKeyPress(letter, `Klawiatura ekranowa: ${letter.toUpperCase()}`, e)}
+                    data-aoi="AOI_cel"
                   >
                     {letter.toUpperCase()}
                   </button>
@@ -530,7 +560,8 @@ export const MenuScreen: React.FC = () => {
                     type="button"
                     key={letter}
                     className="menu-b-key"
-                    onClick={() => appendSearchText(letter)}
+                    onClick={(e) => handleKeyPress(letter, `Klawiatura ekranowa: ${letter.toUpperCase()}`, e)}
+                    data-aoi="AOI_cel"
                   >
                     {letter.toUpperCase()}
                   </button>
@@ -540,7 +571,11 @@ export const MenuScreen: React.FC = () => {
                   className="menu-b-key menu-b-key-backspace"
                   aria-label={t('Usuń ostatni znak')}
                   title={t('Usuń')}
-                  onClick={() => setSearchQuery((query) => query.slice(0, -1))}
+                  onClick={(e) => {
+                    logSearchTouch('Klawiatura ekranowa: Backspace', e);
+                    setSearchQuery((query) => query.slice(0, -1));
+                  }}
+                  data-aoi="AOI_cel"
                 >
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
@@ -553,7 +588,11 @@ export const MenuScreen: React.FC = () => {
                 <button
                   type="button"
                   className="menu-b-key menu-b-key-clear"
-                  onClick={() => setSearchQuery('')}
+                  onClick={(e) => {
+                    logSearchTouch('Klawiatura ekranowa: Wyczyść', e);
+                    setSearchQuery('');
+                  }}
+                  data-aoi="AOI_cel"
                   title={t('Wyczyść')}
                 >
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -565,7 +604,8 @@ export const MenuScreen: React.FC = () => {
                 <button
                   type="button"
                   className="menu-b-key menu-b-key-space"
-                  onClick={() => appendSearchText(' ')}
+                  onClick={(e) => handleKeyPress(' ', 'Klawiatura ekranowa: Spacja', e)}
+                  data-aoi="AOI_cel"
                   aria-label={t('Spacja')}
                 >
                   {t('Spacja')}
@@ -573,7 +613,11 @@ export const MenuScreen: React.FC = () => {
                 <button
                   type="button"
                   className="menu-b-key menu-b-key-done"
-                  onClick={() => setIsKeyboardOpen(false)}
+                  onClick={(e) => {
+                    logSearchTouch('Klawiatura ekranowa: Gotowe', e);
+                    setIsKeyboardOpen(false);
+                  }}
+                  data-aoi="AOI_cel"
                   title={t('Gotowe')}
                 >
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
