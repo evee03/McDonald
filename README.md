@@ -54,6 +54,19 @@ npm run build:imotions
 - **Koniec zadania.** Po płatności uczestnik widzi „Zadanie zakończone — poczekaj na prowadzącego badanie”. Badacz przechodzi do kolejnego bodźca w iMotions.
 - **Kolejność AB/BA** ustawiasz w sekwencji iMotions (np. karta S1 → `A.html`, karta S2 → `A.html`, karta S3 → `A.html`, potem trzy razy `B.html`). W panelu badacza wybierasz ją tylko jako etykietę w CSV.
 
+### Slajdy do iMotions
+
+Folder [`imotions/slajdy/`](./imotions/slajdy) zawiera gotowe obrazy JPG 1920×1080 do użycia jako bodźce-obrazy w iMotions. Każdy slajd to sam tekst — nagłówek i krótki opis — duży i wyśrodkowany, na białym tle.
+
+| Plik | Kiedy |
+|---|---|
+| `00-wprowadzenie.jpg` | na początku sesji |
+| `01-zadanie-1.jpg`, `02-zadanie-2.jpg`, `03-zadanie-3.jpg` | przed każdym zadaniem — w obu wersjach (A i B) |
+| `04-przerwa.jpg` | między wersjami |
+| `05-koniec.jpg` | na końcu sesji |
+
+Przykładowa sekwencja dla kolejności AB: `00` → `01` → `A.html` → `02` → `A.html` → `03` → `A.html` → `04` → `01` → `B.html` → `02` → `B.html` → `03` → `B.html` → `05`.
+
 ### Logi w localStorage
 
 Każde wczytanie pliku zapisuje swoje zdarzenia jako osobny fragment w `localStorage` przeglądarki (klucze `kiosk.log.*`). Fragmenty wszystkich zadań uczestnika łączą się w jeden plik CSV.
