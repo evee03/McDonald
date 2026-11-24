@@ -1,6 +1,6 @@
-# Kiosk samoobsługowy — wersja A
+# Kiosk samoobsługowy — wersje A i B
 
-Projekt odtwarza pionowy interfejs kiosku do zamawiania jedzenia. Obejmuje wybór produktów i zestawów, personalizację, koszyk, wybór płatności oraz ekrany scenariuszy S1–S3. Płatność i inne elementy urządzenia są symulowane — aplikacja nie łączy się z terminalem ani backendem.
+Projekt odtwarza pionowy interfejs kiosku do zamawiania jedzenia w dwóch wariantach do badania porównawczego: wersja A (bazowa) i wersja B (usprawniona). Obejmuje wybór produktów i zestawów, personalizację, koszyk, wybór płatności oraz ekrany scenariuszy S1–S3. Płatność i inne elementy urządzenia są symulowane — aplikacja nie łączy się z terminalem ani backendem.
 
 ## Wymagania
 
@@ -48,6 +48,34 @@ npm run preview    # lokalny podgląd zbudowanej wersji (po npm run build)
 ## Technologia
 
 React, TypeScript, Vite, Zustand i CSS. Stan zamówienia jest zarządzany po stronie przeglądarki; projekt nie wymaga serwera aplikacyjnego ani bazy danych.
+
+## Wersja B
+
+Wersję wybiera się w panelu badacza (skrót `Ctrl+B`, pole **Wersja**). Obie wersje korzystają z tych samych ekranów i stanu; różnice są włączane warunkiem `interfaceVersion === 'B'` i klasą `.kiosk-version-b` na głównym kontenerze. Wersja A pozostaje bez zmian.
+
+Najważniejsze różnice wersji B:
+
+- **Dolny pasek dostępności na każdym ekranie:** rozmiar czcionki (A / A+ / A++) i obniżenie ekranu.
+- **Forma zamówienia w nagłówku:** przycisk „Na Miejscu / Na Wynos” z oknem zmiany.
+- **Menu:** kafelki kategorii z animacją przejścia, wyszukiwarka z klawiaturą ekranową.
+- **Zestawy:** konfigurator z krokami, podsumowaniem, liczbą zestawów i edycją z koszyka.
+- **Potwierdzenia:** okno usuwania pozycji i anulowania zestawu, podsumowanie po dodaniu produktu.
+- **Spójne etykiety:** „Wróć” oznacza nawigację wstecz, „Anuluj” zamknięcie bez zapisu.
+- **Dostępność:** kafelki obsługiwane klawiaturą, przyciski ± z podpisami, cele dotyku co najmniej 44 px.
+
+Struktura kodu wersji B:
+
+| Miejsce | Zawartość |
+|---|---|
+| `src/styles/kioskB.css` | style wersji B; na początku tokeny `--b-color-*`, `--b-radius-*`, `--b-font-*` |
+| `src/components/common/Icon.tsx` | wspólne ikony liniowe |
+| `src/components/common/QuantityStepper.tsx` | przełącznik ilości − / + |
+| `src/components/common/ComboElements.tsx` | podgląd elementów zestawu |
+| `src/components/common/BrandLogo.tsx` | neutralne logo „M” |
+| `src/components/modals/ConfirmDialog.tsx` | okno potwierdzenia akcji |
+| `src/utils/buttonLike.ts` | obsługa klawiatury dla klikalnych kafelków |
+
+Nowe kolory, rozmiary czcionki i zaokrąglenia w wersji B dodawaj jako tokeny w `kioskB.css`, a nie jako wartości wpisane wprost.
 
 ## Mapa przejść
 

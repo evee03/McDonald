@@ -27,13 +27,10 @@ export type ScreenId =
   | 'combo-builder'
   | 'cart'
   | 'personalize'
-  | 'nip-entry'
-  | 'donation'
   | 'payment-method'
   | 'payment-processing'
   | 'payment-success'
-  | 'allergens'
-  | 'scan-code';
+  | 'allergens';
 
 export type ModalType =
   | 'none'
@@ -42,9 +39,7 @@ export type ModalType =
   | 'dine-option-change'
   | 'error'
   | 'product-added'
-  | 'upsell'
-  | 'physical-terminal'
-  | 'physical-scanner';
+  | 'upsell';
 
 export type InterfaceVersion = 'A' | 'B';
 
@@ -111,8 +106,6 @@ interface KioskState {
   lastAddedItem: CartItem | null;
 
   // Płatność i faktura
-  nipInput: string;
-  donationAdded: number;
   orderNumber: number;
   paymentTerminalStep: 1 | 2 | 3 | 4; // 1: instrukcja, 2: połączenie, 3: zbliż kartę, 4: autoryzacja
 
@@ -162,12 +155,6 @@ interface KioskState {
   resetAll: () => void;
 
   // Płatność (S3)
-  setNipInput: (nip: string) => void;
-  appendNipDigit: (digit: string) => void;
-  backspaceNip: () => void;
-  clearNip: () => void;
-  submitNip: () => void;
-  setDonation: (amount: number) => void;
   startCardPayment: () => void;
   advanceTerminalStep: (step: 1 | 2 | 3 | 4) => void;
   completePayment: () => void;
@@ -206,8 +193,6 @@ export const useKioskStore = create<KioskState>((set, get) => ({
   cart: [],
   lastAddedItem: null,
 
-  nipInput: '',
-  donationAdded: 0,
   orderNumber: 42,
   paymentTerminalStep: 1,
 
@@ -591,7 +576,7 @@ export const useKioskStore = create<KioskState>((set, get) => ({
 
   getCartTotal: () => {
     const itemsTotal = get().cart.reduce((acc, item) => acc + item.calculatedUnitPrice * item.quantity, 0);
-    return Math.round((itemsTotal + get().donationAdded) * 100) / 100;
+    return Math.round(itemsTotal * 100) / 100;
   },
 
   getCartItemsCount: () => {
@@ -611,42 +596,12 @@ export const useKioskStore = create<KioskState>((set, get) => ({
       personalizeReturnModal: 'none',
       tempCombo: null,
       tempIngredients: [],
-      nipInput: '',
-      donationAdded: 0,
       paymentTerminalStep: 1,
       isAccessibilityMode: false,
       fontSizeLevel: 0,
     });
   },
 
-  // Płatność i NIP (S3)
-  setNipInput: (nip) => set({ nipInput: nip }),
-
-  appendNipDigit: (digit) => {
-    if (get().nipInput.length < 10) {
-      set((state) => ({ nipInput: state.nipInput + digit }));
-    }
-  },
-
-  backspaceNip: () => {
-    set((state) => ({ nipInput: state.nipInput.slice(0, -1) }));
-  },
-
-  clearNip: () => set({ nipInput: '' }),
-
-  submitNip: () => {
-    const nip = get().nipInput.trim();
-    // Walidacja NIP (musi mieć dokładnie 10 cyfr)
-    if (nip.length !== 10 || !/^\d{10}$/.test(nip)) {
-      get().triggerError('Nieprawidłowy numer NIP! Upewnij się, że wprowadzono dokładnie 10 cyfr.', 'AOI_blad');
-    } else {
-      set({ currentScreen: 'donation' });
-    }
-  },
-
-  setDonation: (amount) => {
-    set({ donationAdded: amount, currentScreen: 'payment-method' });
-  },
 
   startCardPayment: () => {
     set({
@@ -667,8 +622,6 @@ export const useKioskStore = create<KioskState>((set, get) => ({
       currentScreen: 'payment-success',
       cart: [],
       lastAddedItem: null,
-      donationAdded: 0,
-      nipInput: '',
     });
   },
 }));

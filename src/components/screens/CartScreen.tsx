@@ -276,17 +276,8 @@ export const CartScreen: React.FC = () => {
                             updateCartQuantity(item.id, -1);
                           }}
                           data-aoi="AOI_cel"
-                          aria-label={isVersionB ? t('Zmniejsz ilość') : undefined}
-                          title={isVersionB ? t('Zmniejsz ilość') : undefined}
                         >
-                          {isVersionB ? (
-                            <>
-                              <span className="qty-symbol" aria-hidden="true">−</span>
-                              <span className="qty-text-label">{t('Zmniejsz')}</span>
-                            </>
-                          ) : (
-                            '—'
-                          )}
+                          —
                         </button>
                         <span className="cart-qty-number">{item.quantity}</span>
                         <button
@@ -297,17 +288,8 @@ export const CartScreen: React.FC = () => {
                             updateCartQuantity(item.id, 1);
                           }}
                           data-aoi="AOI_cel"
-                          aria-label={isVersionB ? t('Zwiększ ilość') : undefined}
-                          title={isVersionB ? t('Zwiększ ilość') : undefined}
                         >
-                          {isVersionB ? (
-                            <>
-                              <span className="qty-symbol" aria-hidden="true">+</span>
-                              <span className="qty-text-label">{t('Zwiększ')}</span>
-                            </>
-                          ) : (
-                            '+'
-                          )}
+                          +
                         </button>
                       </div>
                       <div className="cart-item-price-sum">{formatPLN(itemTotal)}</div>
@@ -317,11 +299,7 @@ export const CartScreen: React.FC = () => {
                       className="btn-cart-item-remove"
                       onClick={(e) => {
                         eventLogger.logTouch('AOI_cel', `Usuń pozycję z koszyka: ${item.product.name}`, e, 'cart');
-                        if (isVersionB) {
-                          setItemToDelete(item);
-                        } else {
-                          removeCartItem(item.id);
-                        }
+                        removeCartItem(item.id);
                       }}
                       data-aoi="AOI_cel"
                     >

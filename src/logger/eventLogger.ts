@@ -68,13 +68,10 @@ const viewInterfaceCodes: Record<string, string> = {
   'combo-builder': '6',
   personalize: '7',
   cart: '8',
-  'nip-entry': '9',
-  donation: '10',
   'payment-method': '11',
   'payment-processing': '12',
   'payment-success': '13',
   allergens: '14',
-  'scan-code': '15',
 };
 
 class EventLogger {
