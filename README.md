@@ -75,9 +75,33 @@ Strona sama skaluje się do wysokości ekranu (pionowy kiosk wyśrodkowany na mo
    & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --kiosk "file:///C:/Badanie/A.html" --edge-kiosk-type=fullscreen --no-first-run --user-data-dir="C:\Badanie\profil-kiosk"
    ```
 
-   Google Chrome: `chrome.exe --kiosk "file:///C:/Badanie/A.html" --no-first-run --user-data-dir="C:\Badanie\profil-kiosk"`. Okno zamyka `Alt+F4`. Ten sam `--user-data-dir` dla wszystkich uruchomień zapewnia wspólny `localStorage`.
+   Google Chrome: gotowe skrypty i pełne polecenie — zobacz sekcję „Gotowe skrypty dla Google Chrome” poniżej. Okno zamyka `Alt+F4`. Ten sam `--user-data-dir` dla wszystkich uruchomień zapewnia wspólny `localStorage`.
 
 W obu przypadkach ustaw skalowanie ekranu Windows na 100% — od tego zależą współrzędne dotknięć w CSV.
+
+### Gotowe skrypty dla Google Chrome
+
+W folderze `imotions/` są dwa skrypty do skopiowania razem z plikami HTML (wszystkie cztery pliki w jednym folderze, np. `C:\Badanie\`):
+
+| Skrypt | Działanie |
+|---|---|
+| `uruchom-kiosk-chrome.bat A` | otwiera `A.html` w Chrome w trybie kiosku |
+| `uruchom-kiosk-chrome.bat B` | otwiera `B.html` w trybie kiosku |
+| `uruchom-kiosk-chrome.bat A S2` | jak wyżej, z wymuszonym scenariuszem S2 |
+| `pobierz-logi-chrome.bat` | otwiera `A.html` w zwykłym oknie tego samego profilu — `Ctrl+B` → **Pobierz CSV (cała sesja)**; plik trafia do folderu Pobrane |
+
+Skrypt sam znajduje Chrome (instalacja systemowa lub dla użytkownika) i używa profilu `profil-kiosk` obok plików, więc wszystkie uruchomienia mają wspólny `localStorage`. Pełne polecenie uruchamiane przez skrypt:
+
+```powershell
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk "file:///C:/Badanie/A.html" --user-data-dir="C:\Badanie\profil-kiosk" --no-first-run --disable-pinch --overscroll-history-navigation=0 --noerrdialogs --disable-session-crashed-bubble --disable-features=TranslateUI
+```
+
+- `--kiosk` — pełny ekran bez paska adresu i kart; okno zamyka `Alt+F4`.
+- `--user-data-dir` — osobny profil badania; ten sam dla wszystkich uruchomień A i B.
+- `--disable-pinch`, `--overscroll-history-navigation=0` — blokada powiększania palcami i cofania strony gestem na ekranie dotykowym.
+- `--no-first-run`, `--noerrdialogs`, `--disable-session-crashed-bubble`, `--disable-features=TranslateUI` — brak ekranu powitalnego, okien błędów, komunikatu o przywracaniu stron i propozycji tłumaczenia.
+
+Przed uruchomieniem zamknij inne okna Chrome z profilem `profil-kiosk` — inaczej strona otworzy się jako karta w istniejącym oknie, bez trybu kiosku.
 
 ## Przydatne polecenia
 
