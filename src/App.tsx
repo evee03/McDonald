@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { eventLogger } from './logger/eventLogger';
+import { startFileStudyTask } from './study/initFileStudy';
 import { useKioskStore } from './store/kioskStore';
 
 // Ekrany
@@ -29,7 +30,7 @@ import './styles/kiosk.css';
 import './styles/kioskB.css';
 
 export const App: React.FC = () => {
-  const { currentScreen, isAccessibilityMode, interfaceVersion, fontSizeLevel } = useKioskStore();
+  const { currentScreen, isAccessibilityMode, interfaceVersion, fontSizeLevel, activeScenario } = useKioskStore();
 
   useEffect(() => {
     const viewport = document.querySelector<HTMLElement>('.kiosk-screen-viewport');
@@ -50,6 +51,11 @@ export const App: React.FC = () => {
       cancelAnimationFrame(frame);
     };
   }, [currentScreen]);
+
+  // Tryb pliku badawczego: pomiar zadania zaczyna się od razu po wczytaniu strony
+  useEffect(() => {
+    startFileStudyTask();
+  }, []);
 
   // Przechwytywanie kliknięć w nieaktywne tło ekranu (AOI_tlo - dotknięcia obok celu wg Tabeli 8)
   const handleViewportBackgroundClick = (e: React.MouseEvent) => {
@@ -92,7 +98,11 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className={`kiosk-app-environment kiosk-version-${interfaceVersion.toLowerCase()}`} onClick={handleViewportBackgroundClick}>
+    <div
+      className={`kiosk-app-environment kiosk-version-${interfaceVersion.toLowerCase()}`}
+      data-scenario={activeScenario}
+      onClick={handleViewportBackgroundClick}
+    >
       {/* Widok obejmuje wyłącznie pionowy ekran kiosku. */}
       <div className="kiosk-screen-shell">
         <div className={`kiosk-screen-viewport ${isAccessibilityMode ? 'a11y-mode' : ''} ${fontSizeLevel > 0 ? `font-size-level-${fontSizeLevel}` : ''}`} data-screen={currentScreen}>

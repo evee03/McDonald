@@ -1,4 +1,5 @@
 import type React from 'react';
+import { LOG_KEY_PREFIX, clearAllLogs, getLogKeys, readLogChunk, writeLogChunk } from '../study/fileStudy';
 
 export type StandardAOI = 'AOI_cel' | 'AOI_wstecz' | 'AOI_dostepnosc' | 'AOI_blad' | 'AOI_tlo' | string;
 export type ResearchScenario = 'S1' | 'S2' | 'S3' | 'FREE';
@@ -95,6 +96,61 @@ class EventLogger {
 
   private createSessionId() { return `SES_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`; }
 
+  /* ---- Zapis w localStorage (tryb pliku badawczego: jedno wczytanie strony = jeden fragment logu) ---- */
+  private persistKey: string | null = null;
+  private persistTimer: number | null = null;
+
+  /** Włącza zapisywanie zdarzeń bieżącego wczytania strony w localStorage. */
+  enablePersistence() {
+    this.persistKey = `${LOG_KEY_PREFIX}${this.sessionId}`;
+    window.addEventListener('pagehide', () => this.flushPersist());
+    window.addEventListener('beforeunload', () => this.flushPersist());
+  }
+
+  private schedulePersist() {
+    if (!this.persistKey || this.persistTimer !== null) return;
+    this.persistTimer = window.setTimeout(() => this.flushPersist(), 250);
+  }
+
+  flushPersist() {
+    if (this.persistTimer !== null) {
+      window.clearTimeout(this.persistTimer);
+      this.persistTimer = null;
+    }
+    if (this.persistKey) writeLogChunk(this.persistKey, this.logs);
+  }
+
+  /** Zmiana etykiety scenariusza dla zdarzeń bieżącego wczytania (korekta przez badacza). */
+  relabelScenario(scenario: ResearchScenario) {
+    this.scenarioId = scenario;
+    for (const entry of this.logs) {
+      if (entry.scenariusz !== '') entry.scenariusz = scenario;
+    }
+    this.flushPersist();
+  }
+
+  /** Wszystkie zapisane zdarzenia uczestnika ze wszystkich wczytań strony, w kolejności czasu. */
+  getStoredEvents(participantId = this.participantId): PUNEvent[] {
+    this.flushPersist();
+    return getLogKeys()
+      .flatMap((key) => readLogChunk<PUNEvent>(key))
+      .filter((entry) => entry.uczestnik === participantId)
+      .sort((a, b) => a.czas_epoch_ms - b.czas_epoch_ms);
+  }
+
+  getStoredCSV(participantId = this.participantId) {
+    return this.toCSV(this.getStoredEvents(participantId));
+  }
+
+  downloadStoredCSV(participantId = this.participantId) {
+    this.download(this.getCsvFilename(), `${String.fromCharCode(0xfeff)}${this.getStoredCSV(participantId)}`, 'text/csv;charset=utf-8;');
+  }
+
+  clearStoredLogs() {
+    clearAllLogs();
+    this.flushPersist();
+  }
+
   private append(data: Partial<PUNEvent>) {
     if (!this.loggingEnabled) return;
     const now = Date.now();
@@ -111,6 +167,7 @@ class EventLogger {
       zdarzenie: '', ekran: '', element: '', etykieta: '', x: '', y: '', szer: '', wys: '', trafienie: '', aoi: '', sukces: '', opis: '',
       ...data,
     });
+    this.schedulePersist();
   }
 
   private logSession() {
@@ -141,6 +198,7 @@ class EventLogger {
     this.logs = [];
     this.activeAois.clear();
     this.sessionId = this.createSessionId();
+    if (this.persistKey) this.persistKey = `${LOG_KEY_PREFIX}${this.sessionId}`;
     this.loggingEnabled = false;
     this.taskStart = null;
     this.taskCompleted = false;
@@ -314,11 +372,15 @@ class EventLogger {
   getLogs() { return [...this.logs]; }
 
   exportCSV() {
+    return this.toCSV(this.logs);
+  }
+
+  private toCSV(events: PUNEvent[]) {
     const escape = (value: string | number) => {
       const text = String(value);
       return /[;"\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
     };
-    const rows = this.logs.map((entry) => CSV_HEADERS.map((header) => escape(entry[header])).join(';'));
+    const rows = events.map((entry) => CSV_HEADERS.map((header) => escape(entry[header])).join(';'));
     return [CSV_HEADERS.join(';'), ...rows].join('\r\n');
   }
 

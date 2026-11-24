@@ -37,24 +37,54 @@ npm run dev
 
 Otwórz adres wyświetlony przez Vite w terminalu. Domyślnie jest to <http://localhost:5173/>. Zatrzymaj serwer skrótem `Ctrl+C`.
 
-## Wersja do badania w iMotions (jeden plik)
+## Pliki do badania w iMotions (A.html i B.html)
 
-Na komputerze badawczym nie trzeba instalować Node.js. Plik buduje się na komputerze deweloperskim:
+Folder [`imotions/`](./imotions) zawiera dwa gotowe pliki: `A.html` (wersja A) i `B.html` (wersja B). Każdy ma w środku cały kod, style i grafiki, więc działa otwarty prosto z dysku (`file:///`), bez serwera, bez internetu i bez Node.js. Skopiuj oba pliki na komputer badawczy, np. do `C:\Badanie\`.
+
+Po zmianach w kodzie zbuduj je ponownie na komputerze deweloperskim:
 
 ```powershell
 npm run build:imotions
 ```
 
-Powstaje jeden plik `dist-imotions/index.html` (ok. 560 kB), w którym są cały kod, style i grafiki. Skopiuj go na komputer badawczy w dowolne miejsce i podaj jego ścieżkę jako bodziec w iMotions, np. `file:///C:/Badanie/index.html`. Plik działa bez serwera i bez internetu.
+### Jak działa plik w badaniu
 
-Zwykły `npm run build` (folder `dist/`) wymaga serwera — otwarty bezpośrednio z dysku pokaże pusty ekran.
+- **Jedno wczytanie pliku = jedno zadanie.** Strona startuje od ekranu powitalnego z pustym koszykiem i od razu zaczyna pomiar (`scenariusz_start`). Okna „Zadanie N” nie ma — treść zadania pokazuje iMotions na karcie przed bodźcem.
+- **Numer zadania nadawany automatycznie.** Kolejne wczytania `A.html` dla tego samego uczestnika to S1, S2, S3; osobno liczone są wczytania `B.html`. Można go wymusić końcówką adresu: `A.html#S2`.
+- **Koniec zadania.** Po płatności uczestnik widzi „Zadanie zakończone — poczekaj na prowadzącego badanie”. Badacz przechodzi do kolejnego bodźca w iMotions.
+- **Kolejność AB/BA** ustawiasz w sekwencji iMotions (np. karta S1 → `A.html`, karta S2 → `A.html`, karta S3 → `A.html`, potem trzy razy `B.html`). W panelu badacza wybierasz ją tylko jako etykietę w CSV.
+
+### Logi w localStorage
+
+Każde wczytanie pliku zapisuje swoje zdarzenia jako osobny fragment w `localStorage` przeglądarki (klucze `kiosk.log.*`). Fragmenty wszystkich zadań uczestnika łączą się w jeden plik CSV.
+
+Przed sesją: otwórz `A.html`, naciśnij `Ctrl+B` i wpisz **Kod uczestnika** oraz **Kolejność**. Oba ustawienia są zapamiętywane dla kolejnych wczytań. Zmiana kodu uczestnika zaczyna jego zadania od S1.
+
+Po sesji: w panelu (`Ctrl+B`) kliknij **Pobierz CSV (cała sesja)** albo **Kopiuj CSV**. Plik `PUN_zdarzenia_I06_P07_AB.csv` zawiera wszystkie zadania uczestnika z obu wersji; kolumny `wersja` i `scenariusz` je rozróżniają. **Następny uczestnik** zwiększa numer uczestnika, **Wyczyść zapisane logi** usuwa wszystkie fragmenty (po potwierdzeniu).
+
+Warunek: wszystkie wczytania `A.html` i `B.html` muszą działać w **tym samym profilu przeglądarki** — `localStorage` dla plików z dysku jest wspólny dla wszystkich plików `file:///` w danym profilu. Jeśli przeglądarka blokuje `localStorage`, panel pokaże ostrzeżenie; wtedy pobierz CSV po każdym zadaniu.
+
+### Pełny ekran w trybie kiosku
+
+Strona sama skaluje się do wysokości ekranu (pionowy kiosk wyśrodkowany na monitorze). Pełny ekran zależy od przeglądarki, która ją wyświetla:
+
+1. **Przeglądarka wbudowana w iMotions (bodziec typu strona WWW)** — w ustawieniach bodźca wybierz wyświetlanie na pełnym ekranie i ukrycie paska adresu, jeśli iMotions 11 je udostępnia. Sprawdź w pilotażu, czy ta przeglądarka zachowuje `localStorage` między bodźcami.
+2. **Microsoft Edge w trybie kiosku (bodziec typu nagrywanie ekranu)** — uruchom stronę poleceniem (jedna linia):
+
+   ```powershell
+   & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --kiosk "file:///C:/Badanie/A.html" --edge-kiosk-type=fullscreen --no-first-run --user-data-dir="C:\Badanie\profil-kiosk"
+   ```
+
+   Google Chrome: `chrome.exe --kiosk "file:///C:/Badanie/A.html" --no-first-run --user-data-dir="C:\Badanie\profil-kiosk"`. Okno zamyka `Alt+F4`. Ten sam `--user-data-dir` dla wszystkich uruchomień zapewnia wspólny `localStorage`.
+
+W obu przypadkach ustaw skalowanie ekranu Windows na 100% — od tego zależą współrzędne dotknięć w CSV.
 
 ## Przydatne polecenia
 
 ```powershell
 npm run lint       # kontrola lint
 npm run build      # sprawdzenie TypeScript i kompilacja produkcyjna
-npm run build:imotions  # jeden plik dist-imotions/index.html do otwarcia z dysku (iMotions)
+npm run build:imotions  # pliki imotions/A.html i imotions/B.html do otwarcia z dysku (iMotions)
 npm run preview    # lokalny podgląd zbudowanej wersji (po npm run build)
 ```
 

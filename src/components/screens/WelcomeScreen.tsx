@@ -4,11 +4,13 @@ import { eventLogger } from '../../logger/eventLogger';
 import { VisualIcon } from '../common/VisualIcon';
 import { useT } from '../../i18n';
 import { BottomBar } from '../common/BottomBar';
+import { isFileStudyMode } from '../../study/fileStudy';
 
 export const WelcomeScreen: React.FC = () => {
   const { navigateTo, toggleAccessibility, isAccessibilityMode, activeScenario, interfaceVersion } = useKioskStore();
   const t = useT();
-  const [showScenarioInstructions, setShowScenarioInstructions] = useState(true);
+  // W trybie pliku badawczego treść zadania pokazuje iMotions, więc okno „Zadanie N” jest pomijane
+  const [showScenarioInstructions, setShowScenarioInstructions] = useState(!isFileStudyMode);
 
   const isVersionB = interfaceVersion === 'B';
 

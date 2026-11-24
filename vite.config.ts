@@ -4,11 +4,12 @@ import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 
 /**
- * Tryb `single` (npm run build:imotions): cała aplikacja w jednym pliku index.html,
- * który działa otwarty bezpośrednio z dysku (file://) — np. jako bodziec w iMotions.
- * Skrypt i style są wklejane do HTML, bo przeglądarka nie wczytuje modułów JS z dysku.
+ * Tryby `imotions-a` / `imotions-b` (npm run build:imotions): cała aplikacja w jednym pliku
+ * imotions/A.html lub imotions/B.html, który działa otwarty bezpośrednio z dysku (file://)
+ * jako bodziec w iMotions. Skrypt i style są wklejane do HTML, bo przeglądarka
+ * nie wczytuje modułów JS z dysku. Wersja interfejsu jest wpisana na stałe w plik.
  */
-const inlineIntoHtml = (): Plugin => ({
+const inlineIntoHtml = (outputName: string): Plugin => ({
   name: 'kiosk-inline-into-html',
   apply: 'build',
   enforce: 'post',
@@ -40,20 +41,27 @@ const inlineIntoHtml = (): Plugin => ({
     html = html.replace(/href="[^"]*favicon\.svg"/, () => `href="data:image/svg+xml,${encodeURIComponent(favicon)}"`)
 
     htmlAsset.source = html
+    htmlAsset.fileName = outputName
   },
 })
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const singleFile = mode === 'single'
+  const fixedVersion = mode === 'imotions-a' ? 'A' : mode === 'imotions-b' ? 'B' : null
+  const singleFile = fixedVersion !== null
   return {
-    plugins: singleFile ? [react(), inlineIntoHtml()] : [react()],
+    plugins: singleFile ? [react(), inlineIntoHtml(`${fixedVersion}.html`)] : [react()],
+    define: {
+      // null = zwykła aplikacja z panelem badacza; 'A' / 'B' = plik badawczy jednej wersji
+      __KIOSK_FIXED_VERSION__: JSON.stringify(fixedVersion),
+    },
     ...(singleFile && {
       base: './',
       publicDir: false,
       build: {
-        outDir: 'dist-imotions',
-        emptyOutDir: true,
+        outDir: 'imotions',
+        // Oba pliki trafiają do tego samego folderu — nie czyścimy go między buildami A i B
+        emptyOutDir: false,
         cssCodeSplit: false,
         assetsInlineLimit: Number.MAX_SAFE_INTEGER,
         modulePreload: false,

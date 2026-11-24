@@ -185,6 +185,12 @@ const translations: Record<string, Partial<Record<KioskLanguage, string>>> = {
   'Kliknij przycisk, aby zasymulować płatność.': { en: 'Click the button to simulate payment.', de: 'Klicken Sie auf die Schaltfläche, um die Zahlung zu simulieren.', ua: 'Натисніть кнопку, щоб змоделювати оплату.' },
   'Autoryzacja transakcji...': { en: 'Authorizing transaction…', de: 'Transaktion wird autorisiert…', ua: 'Авторизація платежу…' },
   'Autoryzacja transakcji…': { en: 'Authorizing transaction…', de: 'Transaktion wird autorisiert…', ua: 'Авторизація платежу…' },
+  'Zadanie zakończone': { en: 'Task completed', de: 'Aufgabe abgeschlossen', ua: 'Завдання виконано' },
+  'Dziękujemy. Poczekaj na prowadzącego badanie.': {
+    en: 'Thank you. Please wait for the researcher.',
+    de: 'Vielen Dank. Bitte warten Sie auf die Studienleitung.',
+    ua: 'Дякуємо. Зачекайте на дослідника.',
+  },
   'Pierwsza część zakończona': { en: 'Part one completed', de: 'Erster Teil abgeschlossen', ua: 'Першу частину завершено' },
   'Dziękujemy. Poczekaj na prowadzącego badanie — za chwilę rozpocznie się druga część.': {
     en: 'Thank you. Please wait for the researcher — part two will begin shortly.',

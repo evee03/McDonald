@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useKioskStore } from '../../store/kioskStore';
 import { eventLogger, type SessionMetrics } from '../../logger/eventLogger';
 import type { StudyOrder } from '../../store/kioskStore';
+import { isFileStudyMode } from '../../study/fileStudy';
+import { FileStudySection } from './FileStudySection';
 
 export const DevPanel: React.FC = () => {
   const {
@@ -59,7 +61,9 @@ export const DevPanel: React.FC = () => {
   }, []);
 
   const handleDownloadCSV = () => {
-    eventLogger.downloadCSV();
+    // Tryb pliku badawczego: eksport wszystkich zadań uczestnika zapisanych w przeglądarce
+    if (isFileStudyMode) eventLogger.downloadStoredCSV();
+    else eventLogger.downloadCSV();
   };
 
   const handlePrepareNextStudy = () => {
@@ -81,6 +85,10 @@ export const DevPanel: React.FC = () => {
     >
       {isOpen && (
         <div className="dev-panel-body">
+          {isFileStudyMode ? (
+            <FileStudySection />
+          ) : (
+          <>
           <div className="panel-section-title">KONFIGURACJA BADANIA (PUN 2026)</div>
 
           <div className="dev-row">
@@ -144,6 +152,8 @@ export const DevPanel: React.FC = () => {
             <button type="button" onClick={handlePrepareNextStudy} className="dev-btn-small">Przygotuj do kolejnego badania</button>
           </div>
 
+          </>
+          )}
           <div className="panel-divider" />
 
           <div className="panel-section-title">METRYKI ZADANIA (TABELA 8)</div>

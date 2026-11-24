@@ -4,14 +4,15 @@ import { eventLogger } from '../../logger/eventLogger';
 import { useT } from '../../i18n';
 import { BottomBar } from '../common/BottomBar';
 import { BrandLogo } from '../common/BrandLogo';
+import { isFileStudyMode } from '../../study/fileStudy';
 
 export const PaymentSuccessScreen: React.FC = () => {
   const t = useT();
   const { activeScenario, resetAll, setScenario, interfaceVersion, studyPhase } = useKioskStore();
   const isFinalScenario = activeScenario === 'S3';
   // Po S3 pierwszej wersji uczestnik czeka na badacza; po S3 drugiej wersji badanie się kończy
-  const isWaitingForSecondPart = isFinalScenario && studyPhase === 0;
-  const isStudyFinished = isFinalScenario && studyPhase === 1;
+  const isWaitingForSecondPart = !isFileStudyMode && isFinalScenario && studyPhase === 0;
+  const isStudyFinished = !isFileStudyMode && isFinalScenario && studyPhase === 1;
 
   const handleFinishNow = (e: React.MouseEvent) => {
     eventLogger.logTouch('AOI_cel', 'Zakończono zamówienie (Nowe zamówienie)', e, 'payment-success');
@@ -32,7 +33,7 @@ export const PaymentSuccessScreen: React.FC = () => {
         <h1 className="success-headline">{t('Dziękujemy za zamówienie!')}</h1>
         <p className="success-subheading">{t('Płatność została pomyślnie zrealizowana.')}</p>
 
-        {!isFinalScenario && (
+        {!isFileStudyMode && !isFinalScenario && (
           <button
             type="button"
             className="btn-success-finish"
@@ -46,6 +47,21 @@ export const PaymentSuccessScreen: React.FC = () => {
 
       {/* Wersja B: pasek dostępności także na ekranie potwierdzenia */}
       {interfaceVersion === 'B' && <BottomBar />}
+
+      {/* Tryb pliku badawczego: koniec zadania, kolejny bodziec uruchamia badacz w iMotions */}
+      {isFileStudyMode && (
+        <div className="kiosk-modal-backdrop">
+          <div
+            className="scenario-thanks-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="task-done-title"
+          >
+            <h2 id="task-done-title">{t('Zadanie zakończone')}</h2>
+            <p>{t('Dziękujemy. Poczekaj na prowadzącego badanie.')}</p>
+          </div>
+        </div>
+      )}
 
       {isWaitingForSecondPart && (
         <div className="kiosk-modal-backdrop">

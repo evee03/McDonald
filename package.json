@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:imotions": "tsc -b && vite build --mode single",
+    "build:imotions": "tsc -b && vite build --mode imotions-a && vite build --mode imotions-b",
     "lint": "oxlint",
     "preview": "vite preview"
   },
