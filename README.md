@@ -37,11 +37,24 @@ npm run dev
 
 Otwórz adres wyświetlony przez Vite w terminalu. Domyślnie jest to <http://localhost:5173/>. Zatrzymaj serwer skrótem `Ctrl+C`.
 
+## Wersja do badania w iMotions (jeden plik)
+
+Na komputerze badawczym nie trzeba instalować Node.js. Plik buduje się na komputerze deweloperskim:
+
+```powershell
+npm run build:imotions
+```
+
+Powstaje jeden plik `dist-imotions/index.html` (ok. 560 kB), w którym są cały kod, style i grafiki. Skopiuj go na komputer badawczy w dowolne miejsce i podaj jego ścieżkę jako bodziec w iMotions, np. `file:///C:/Badanie/index.html`. Plik działa bez serwera i bez internetu.
+
+Zwykły `npm run build` (folder `dist/`) wymaga serwera — otwarty bezpośrednio z dysku pokaże pusty ekran.
+
 ## Przydatne polecenia
 
 ```powershell
 npm run lint       # kontrola lint
 npm run build      # sprawdzenie TypeScript i kompilacja produkcyjna
+npm run build:imotions  # jeden plik dist-imotions/index.html do otwarcia z dysku (iMotions)
 npm run preview    # lokalny podgląd zbudowanej wersji (po npm run build)
 ```
 
