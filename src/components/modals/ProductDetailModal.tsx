@@ -22,6 +22,7 @@ export const ProductDetailModal: React.FC = () => {
     startComboBuilder,
     setPendingComboQuantity,
     interfaceVersion,
+    productDetailOpenCount,
   } = useKioskStore();
 
   const isVersionB = interfaceVersion === 'B';
@@ -31,6 +32,14 @@ export const ProductDetailModal: React.FC = () => {
   useEffect(() => {
     setQuantity(1);
   }, [selectedProduct?.id]);
+
+  // Wersja B: każde świeże otwarcie karty produktu zaczyna od ilości 1
+  // (powrót z personalizacji zachowuje wybraną ilość). Korekta stanu w trakcie renderu.
+  const [seenOpenCount, setSeenOpenCount] = useState(productDetailOpenCount);
+  if (seenOpenCount !== productDetailOpenCount) {
+    setSeenOpenCount(productDetailOpenCount);
+    if (isVersionB) setQuantity(1);
+  }
 
   if (activeModal !== 'product-detail' || !selectedProduct) return null;
 

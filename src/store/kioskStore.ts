@@ -93,6 +93,8 @@ interface KioskState {
   pendingComboQuantity: number;
   pendingProductIngredients: Ingredient[] | null;
   personalizeReturnModal: ModalType;
+  /** Rośnie przy każdym świeżym otwarciu karty produktu (nie przy powrocie z personalizacji). */
+  productDetailOpenCount: number;
 
   // Konfigurator zestawu (Combo Builder)
   comboStep: number; // 1: Rozmiar, 2: Dodatek, 3: Sos, 4: Napój, 5: Extra, 6: Podsumowanie
@@ -184,6 +186,7 @@ export const useKioskStore = create<KioskState>((set, get) => ({
   pendingComboQuantity: 1,
   pendingProductIngredients: null,
   personalizeReturnModal: 'none',
+  productDetailOpenCount: 0,
 
   comboStep: 1,
   tempCombo: null,
@@ -256,7 +259,12 @@ export const useKioskStore = create<KioskState>((set, get) => ({
 
   // Produkty i Zestawy (S1)
   openProductDetail: (product) => {
-    set({ selectedProduct: product, activeModal: 'product-detail', pendingProductIngredients: null });
+    set((state) => ({
+      selectedProduct: product,
+      activeModal: 'product-detail',
+      pendingProductIngredients: null,
+      productDetailOpenCount: state.productDetailOpenCount + 1,
+    }));
   },
 
   setPendingComboQuantity: (quantity) => {

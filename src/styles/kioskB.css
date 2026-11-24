@@ -3622,3 +3622,47 @@
   outline: 3px solid var(--b-color-gray-900);
   outline-offset: 2px;
 }
+
+/* ============================================================
+   WERSJA B — PEŁNE ETYKIETY (bez obcinania wielokropkiem)
+   Nazwy kroków zestawu, nazwa zestawu w nagłówku i podpisy elementów
+   w oknie „Dodano do zamówienia” zawijają się zamiast ucinać tekst.
+   ============================================================ */
+.kiosk-version-b .combo-stepper-btn .step-text-wrap strong,
+.kiosk-version-b .combo-stepper-btn .step-text-wrap span,
+.kiosk-version-b .combo-name-heading,
+.kiosk-version-b .added-chip-label {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+}
+
+.kiosk-version-b .added-chip-label {
+  max-width: none;
+}
+
+/* Nazwa zestawu przy powiększonej czcionce: mniejszy stopień, by mieściła się w 2 liniach */
+.kiosk-version-b .kiosk-screen-viewport.font-size-level-1 .combo-top-header .combo-name-heading,
+.kiosk-version-b .kiosk-screen-viewport.font-size-level-2 .combo-top-header .combo-name-heading {
+  font-size: var(--b-font-md);
+  line-height: 1.2;
+}
+
+/* Elementy zestawu w oknie „Dodano”: siatka zawijana zamiast ukrytego przewijania w poziomie */
+.kiosk-version-b .added-combo-elements-grid-b {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+  overflow: visible;
+}
+
+.kiosk-version-b .added-element-chip-b {
+  min-width: 0;
+}
+
+/* Przy powiększonej czcionce pierwszeństwo ma czytelny tekst — ikony elementów są ukrywane */
+.kiosk-version-b .kiosk-screen-viewport.font-size-level-1 .added-chip-icon,
+.kiosk-version-b .kiosk-screen-viewport.font-size-level-2 .added-chip-icon {
+  display: none;
+}
+
