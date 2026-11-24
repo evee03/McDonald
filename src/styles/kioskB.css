@@ -986,6 +986,18 @@
 }
 
 /* Modal zmiany formy zamówienia */
+.dine-change-icon-bubble {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
 .kiosk-restart-dialog.dine-change-dialog {
   max-width: 440px;
   padding: 32px 28px 26px;

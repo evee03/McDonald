@@ -102,7 +102,7 @@ export const ComboPromptScreen: React.FC = () => {
             onClick={handleCancel}
             data-aoi="AOI_wstecz"
           >
-            {t('Anuluj')}
+            {t(isVersionB ? 'Wróć' : 'Anuluj')}
           </button>
         </div>
       </main>

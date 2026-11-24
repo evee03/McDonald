@@ -88,7 +88,7 @@ export const PersonalizeScreen: React.FC = () => {
 
         {/* Lista składników */}
         <div className="ingredients-list-section">
-          <h2 className="ingredients-section-heading">{t('W zestawie z:')}</h2>
+          <h2 className="ingredients-section-heading">{t(isVersionB ? 'Składniki' : 'W zestawie z:')}</h2>
 
           <AllergensScrollbar
             className="personalize-ingredients-scroll-shell"
@@ -115,7 +115,7 @@ export const PersonalizeScreen: React.FC = () => {
                     >
                       {isVersionB ? (
                         <>
-                          <span className="qty-symbol" aria-hidden="true">—</span>
+                          <span className="qty-symbol" aria-hidden="true">−</span>
                           <span className="qty-text-label">{t('Zmniejsz')}</span>
                         </>
                       ) : (
@@ -158,7 +158,7 @@ export const PersonalizeScreen: React.FC = () => {
             onClick={handleCancel}
             data-aoi="AOI_wstecz"
           >
-            {t('Cofnij zmiany')}
+            {t(isVersionB ? 'Anuluj' : 'Cofnij zmiany')}
           </button>
 
           <button

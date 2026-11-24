@@ -8,7 +8,7 @@ import { DineOptionButton } from '../common/DineOptionButton';
 
 export const PaymentMethodScreen: React.FC = () => {
   const t = useT();
-  const { startCardPayment, completePayment, goBack } = useKioskStore();
+  const { startCardPayment, completePayment, goBack, interfaceVersion } = useKioskStore();
 
   const handleCardOrBlik = (e: React.MouseEvent) => {
     eventLogger.logTouch('AOI_cel', 'Wybór: Zapłać tutaj kartą lub BLIKIEM', e, 'payment-method');
@@ -69,7 +69,7 @@ export const PaymentMethodScreen: React.FC = () => {
             onClick={handleBack}
             data-aoi="AOI_wstecz"
           >
-            {t('Cofnij')}
+            {t(interfaceVersion === 'B' ? 'Wróć' : 'Cofnij')}
           </button>
         </div>
       </main>

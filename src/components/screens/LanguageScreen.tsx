@@ -12,7 +12,7 @@ const languages = [
 ] as const;
 
 export const LanguageScreen: React.FC = () => {
-  const { currentLanguage, setLanguage, goBack } = useKioskStore();
+  const { currentLanguage, setLanguage, goBack, interfaceVersion } = useKioskStore();
   const t = useT();
 
   const handleLanguageSelect = (language: typeof languages[number]['id'], label: string, e: React.MouseEvent) => {
@@ -52,7 +52,7 @@ export const LanguageScreen: React.FC = () => {
 
       <footer className="language-screen-footer">
         <button type="button" className="language-screen-back" onClick={handleBack} data-aoi="AOI_wstecz">
-          {t('Cofnij')}
+          {t(interfaceVersion === 'B' ? 'Wróć' : 'Cofnij')}
         </button>
       </footer>
 

@@ -9,6 +9,7 @@ export const PaymentProcessingScreen: React.FC = () => {
     paymentTerminalStep,
     advanceTerminalStep,
     completePayment,
+    interfaceVersion,
   } = useKioskStore();
 
   useEffect(() => {
@@ -71,7 +72,7 @@ export const PaymentProcessingScreen: React.FC = () => {
 
         {paymentTerminalStep === 4 && (
           <div className="processing-step-box animated-fade">
-            <h1 className="processing-instruction-text">{t('Autoryzacja transakcji...')}</h1>
+            <h1 className="processing-instruction-text">{t(interfaceVersion === 'B' ? 'Autoryzacja transakcji…' : 'Autoryzacja transakcji...')}</h1>
             <div className="processing-spinner-circle"></div>
           </div>
         )}

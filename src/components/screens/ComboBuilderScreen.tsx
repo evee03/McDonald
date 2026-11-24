@@ -75,7 +75,12 @@ export const ComboBuilderScreen: React.FC = () => {
   };
 
   const handleRemoveProduct = (e: React.MouseEvent) => {
-    eventLogger.logTouch('AOI_wstecz', 'Usuń produkt z zamówienia', e, 'combo-builder');
+    eventLogger.logTouch(
+      'AOI_wstecz',
+      isVersionB && !isEditingCombo ? 'Anuluj zestaw' : 'Usuń produkt z zamówienia',
+      e,
+      'combo-builder'
+    );
     if (isVersionB) {
       setShowDeleteModal(true);
     } else {
@@ -255,7 +260,7 @@ export const ComboBuilderScreen: React.FC = () => {
             <span className="step-circle">{comboStep > 5 ? '✓' : '5'}</span>
             <div className="step-text-wrap">
               <strong>{t('Extra dodatek')}</strong>
-              <span>{tempCombo.extra ? t(tempCombo.extra.name) : t('Brak')}</span>
+              <span>{tempCombo.extra ? t(tempCombo.extra.name) : t(isVersionB ? 'Nie wybrano' : 'Brak')}</span>
             </div>
           </button>
 
@@ -296,7 +301,6 @@ export const ComboBuilderScreen: React.FC = () => {
                       }}
                       data-aoi="AOI_cel"
                     >
-                      <span className="combo-badge-new">{t('Nowość!')}</span>
                       <div className="choice-visual"><VisualIcon kind="meal" label="Zestaw standardowy" /></div>
                       <strong className="choice-name">{t('Zestaw Standardowy')}</strong>
                       <div className="choice-price">{formatPrice(getComboBasePrice(tempCombo.baseProduct.price, 'standard'))} zł</div>
@@ -311,7 +315,6 @@ export const ComboBuilderScreen: React.FC = () => {
                       }}
                       data-aoi="AOI_cel"
                     >
-                      <span className="combo-badge-new">{t('Nowość!')}</span>
                       <div className="choice-visual"><VisualIcon kind="meal" label="Zestaw powiększony" /></div>
                       <strong className="choice-name">{t('Zestaw Powiększony')}</strong>
                       <div className="choice-price">{formatPrice(getComboBasePrice(tempCombo.baseProduct.price, 'large'))} zł</div>
@@ -672,7 +675,7 @@ export const ComboBuilderScreen: React.FC = () => {
                     onClick={handleRemoveProduct}
                     data-aoi="AOI_wstecz"
                   >
-                    {t('Usuń produkt')}
+                    {isEditingCombo ? t('Usuń produkt') : t('Anuluj zestaw')}
                   </button>
                 )}
 
@@ -682,7 +685,7 @@ export const ComboBuilderScreen: React.FC = () => {
                   onClick={handleCancel}
                   data-aoi="AOI_wstecz"
                 >
-                  {t('Cofnij')}
+                  {t('Wróć')}
                 </button>
 
                 {comboStep < 6 && (isEditingCombo || isComboComplete) && (
@@ -1106,9 +1109,11 @@ export const ComboBuilderScreen: React.FC = () => {
               </svg>
             </div>
 
-            <h2 className="remove-dialog-title">{t('Usunąć tę pozycję?')}</h2>
+            <h2 className="remove-dialog-title">{isEditingCombo ? t('Usunąć tę pozycję?') : t('Anulować ten zestaw?')}</h2>
             <p className="remove-dialog-subtitle">
-              {t('Czy na pewno chcesz usunąć tę pozycję ze swojego zamówienia?')}
+              {isEditingCombo
+                ? t('Czy na pewno chcesz usunąć tę pozycję ze swojego zamówienia?')
+                : t('Zestaw nie został jeszcze dodany do zamówienia. Wybrane elementy nie zostaną zapisane.')}
             </p>
 
             <div className="remove-dialog-item-preview">
@@ -1143,7 +1148,7 @@ export const ComboBuilderScreen: React.FC = () => {
                 }}
                 data-aoi="AOI_wstecz"
               >
-                {t('Anuluj')}
+                {isEditingCombo ? t('Anuluj') : t('Wróć')}
               </button>
 
               <button
@@ -1156,7 +1161,7 @@ export const ComboBuilderScreen: React.FC = () => {
                 }}
                 data-aoi="AOI_cel"
               >
-                {t('Usuń')}
+                {isEditingCombo ? t('Usuń') : t('Anuluj zestaw')}
               </button>
             </div>
           </div>

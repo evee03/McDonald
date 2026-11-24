@@ -146,7 +146,7 @@ export const CartScreen: React.FC = () => {
                         aria-label={t('Zmniejsz ilość')}
                         title={t('Zmniejsz ilość')}
                       >
-                        <span className="qty-symbol" aria-hidden="true">—</span>
+                        <span className="qty-symbol" aria-hidden="true">−</span>
                         <span className="qty-text-label">{t('Zmniejsz')}</span>
                       </button>
                       <span className="cart-qty-number">{item.quantity}</span>
@@ -343,7 +343,7 @@ export const CartScreen: React.FC = () => {
                         >
                           {isVersionB ? (
                             <>
-                              <span className="qty-symbol" aria-hidden="true">—</span>
+                              <span className="qty-symbol" aria-hidden="true">−</span>
                               <span className="qty-text-label">{t('Zmniejsz')}</span>
                             </>
                           ) : (
