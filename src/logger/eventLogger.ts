@@ -168,6 +168,9 @@ class EventLogger {
 
   setParticipant(id: string) { this.participantId = id.trim() || 'P01'; }
 
+  /** Zmiana wersji w trakcie sesji (druga część badania) — bez czyszczenia zebranych zdarzeń. */
+  setVersion(version: ResearchVersion) { this.version = version; }
+
   logScreen(screenId: string, rect: DOMRect, interactiveElements: HTMLElement[]) {
     if (!this.loggingEnabled) return;
     this.lastScreenId = screenId;
@@ -326,10 +329,11 @@ class EventLogger {
   }
 
   getCsvFilename() {
-    return `PUN_zdarzenia_I${this.interfaceCode.padStart(2, '0')}_${this.participantId}_${this.version}.csv`;
+    // Jedna sesja obejmuje obie wersje, więc nazwa pliku zawiera kolejność (AB/BA)
+    return `PUN_zdarzenia_I${this.interfaceCode.padStart(2, '0')}_${this.participantId}_${this.order}.csv`;
   }
 
-  downloadJSON(filename = `PUN_zdarzenia_I${this.interfaceCode.padStart(2, '0')}_${this.participantId}_${this.version}.json`) {
+  downloadJSON(filename = `PUN_zdarzenia_I${this.interfaceCode.padStart(2, '0')}_${this.participantId}_${this.order}.json`) {
     this.download(filename, this.exportJSON(), 'application/json;charset=utf-8;');
   }
 

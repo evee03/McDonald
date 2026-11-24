@@ -185,6 +185,12 @@ const translations: Record<string, Partial<Record<KioskLanguage, string>>> = {
   'Kliknij przycisk, aby zasymulować płatność.': { en: 'Click the button to simulate payment.', de: 'Klicken Sie auf die Schaltfläche, um die Zahlung zu simulieren.', ua: 'Натисніть кнопку, щоб змоделювати оплату.' },
   'Autoryzacja transakcji...': { en: 'Authorizing transaction…', de: 'Transaktion wird autorisiert…', ua: 'Авторизація платежу…' },
   'Autoryzacja transakcji…': { en: 'Authorizing transaction…', de: 'Transaktion wird autorisiert…', ua: 'Авторизація платежу…' },
+  'Pierwsza część zakończona': { en: 'Part one completed', de: 'Erster Teil abgeschlossen', ua: 'Першу частину завершено' },
+  'Dziękujemy. Poczekaj na prowadzącego badanie — za chwilę rozpocznie się druga część.': {
+    en: 'Thank you. Please wait for the researcher — part two will begin shortly.',
+    de: 'Vielen Dank. Bitte warten Sie auf die Studienleitung — der zweite Teil beginnt in Kürze.',
+    ua: 'Дякуємо. Зачекайте на дослідника — незабаром розпочнеться друга частина.',
+  },
   'Anuluj zestaw': { en: 'Cancel meal', de: 'Menü abbrechen', ua: 'Скасувати комплект' },
   'Anulować ten zestaw?': { en: 'Cancel this meal?', de: 'Dieses Menü abbrechen?', ua: 'Скасувати цей комплект?' },
   'Zestaw nie został jeszcze dodany do zamówienia. Wybrane elementy nie zostaną zapisane.': {

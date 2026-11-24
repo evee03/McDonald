@@ -42,6 +42,7 @@ export type ModalType =
   | 'upsell';
 
 export type InterfaceVersion = 'A' | 'B';
+export type StudyOrder = 'AB' | 'BA';
 
 export interface ConfiguredCombo {
   baseProduct: Product;
@@ -82,6 +83,10 @@ interface KioskState {
   // Aktywny scenariusz badawczy
   activeScenario: 'S1' | 'S2' | 'S3' | 'FREE';
   participantId: string;
+  /** Kolejność wersji w badaniu ustawiana przez badacza. */
+  studyOrder: StudyOrder;
+  /** 0 = pierwsza wersja z kolejności, 1 = druga wersja. */
+  studyPhase: 0 | 1;
 
   // Wybór konsumpcji i język
   dineOption: 'na-miejscu' | 'na-wynos' | null;
@@ -119,6 +124,10 @@ interface KioskState {
   setInterfaceVersion: (version: InterfaceVersion) => void;
   setScenario: (scen: 'S1' | 'S2' | 'S3' | 'FREE') => void;
   setParticipant: (id: string) => void;
+  /** Ustawia kolejność AB/BA i rozpoczyna badanie od pierwszej wersji, scenariusza S1. */
+  setStudyOrder: (order: StudyOrder) => void;
+  /** Po trzech zadaniach pierwszej wersji: przejście do drugiej wersji (S1, pusty koszyk). */
+  startSecondPhase: () => void;
 
   setDineOption: (opt: 'na-miejscu' | 'na-wynos') => void;
   setLanguage: (lang: 'pl' | 'en' | 'de' | 'ua') => void;
@@ -177,6 +186,8 @@ export const useKioskStore = create<KioskState>((set, get) => ({
 
   activeScenario: 'S1',
   participantId: 'P01',
+  studyOrder: 'AB',
+  studyPhase: 0,
 
   dineOption: null,
   currentLanguage: 'pl',
@@ -233,6 +244,24 @@ export const useKioskStore = create<KioskState>((set, get) => ({
   setParticipant: (id) => {
     eventLogger.setParticipant(id);
     set({ participantId: id });
+  },
+
+  setStudyOrder: (order) => {
+    const firstVersion = order[0] as InterfaceVersion;
+    // Nowa konfiguracja = nowy plik sesji w loggerze
+    eventLogger.configure({ order, version: firstVersion });
+    set({ studyOrder: order, studyPhase: 0, interfaceVersion: firstVersion });
+    get().setScenario('S1');
+    get().resetAll();
+  },
+
+  startSecondPhase: () => {
+    const secondVersion = get().studyOrder[1] as InterfaceVersion;
+    // Ta sama sesja i ten sam plik CSV — zmienia się tylko wersja w kolejnych wierszach
+    eventLogger.setVersion(secondVersion);
+    set({ studyPhase: 1, interfaceVersion: secondVersion });
+    get().setScenario('S1');
+    get().resetAll();
   },
 
   setDineOption: (opt) => set({ dineOption: opt }),

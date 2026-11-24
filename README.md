@@ -91,8 +91,17 @@ Aplikacja prezentuje interfejs kiosku w przeglądarce. Nie obsługuje rzeczywist
 
 ## Rejestrowanie zdarzeń PUN
 
-Moduł `src/logger/eventLogger.ts` zapisuje zdarzenia w pamięci przeglądarki. Nie wysyła ich na serwer. Aby pobrać log, otwórz panel badacza i ustaw kod uczestnika, numer interfejsu, wersję oraz kolejność wersji. Zmiana konfiguracji rozpoczyna nowy plik sesji. Wybierz S1, S2 lub S3 i kliknij **Rozpocznij scenariusz**, aby zapisać zdarzenie `scenariusz_start`, a po jego ukończeniu pobierz **CSV zdarzeń**.
+Moduł `src/logger/eventLogger.ts` zapisuje zdarzenia w pamięci przeglądarki. Nie wysyła ich na serwer.
 
-Plik ma nazwę `PUN_zdarzenia_I{interfejs}_{uczestnik}_{wersja}.csv` i format zgodny z dostarczonym szablonem: 20 kolumn, separator średnik, UTF‑8 z BOM i wiersze uporządkowane według czasu. Zawiera zdarzenia sesji, startu i końca scenariusza, wejścia na ekran, pojawienia się i zniknięcia AOI, dotknięć oraz błędów. Eksport JSON jest dostępny dodatkowo.
+Przebieg sesji jednego uczestnika:
+
+1. Otwórz panel badacza (`Ctrl+B`), wpisz kod uczestnika i wybierz **Kolejność**: AB albo BA. Zmiana kolejności lub kodu uczestnika rozpoczyna nowy plik sesji i ustawia pierwszą wersję z kolejności, scenariusz S1.
+2. Uczestnik wykonuje S1, S2 i S3 w pierwszej wersji. Każde zadanie zaczyna się od okna z treścią zadania (przycisk **Rozumiem** zapisuje `scenariusz_start`), a po płatności przycisk **Zakończ** przechodzi do kolejnego scenariusza.
+3. Po S3 pierwszej wersji uczestnik widzi okno „Pierwsza część zakończona” i czeka. Badacz klika w panelu **Rozpocznij część 2 (wersja …)** — aplikacja przełącza się na drugą wersję i wraca do S1 z pustym koszykiem.
+4. Po S3 drugiej wersji pojawia się podziękowanie za udział. Pobierz **Eksportuj CSV** — jeden plik zawiera obie części; kolumna `wersja` wskazuje wersję każdego zdarzenia.
+
+Przycisk **Przygotuj do kolejnego badania** zwiększa numer uczestnika i zaczyna nową sesję od pierwszej wersji, więc wcześniej pobierz CSV.
+
+Plik ma nazwę `PUN_zdarzenia_I{interfejs}_{uczestnik}_{kolejnosc}.csv` (np. `PUN_zdarzenia_I06_P07_BA.csv`) i format zgodny z dostarczonym szablonem: 20 kolumn, separator średnik, UTF‑8 z BOM i wiersze uporządkowane według czasu. Zawiera zdarzenia sesji, startu i końca scenariusza, wejścia na ekran, pojawienia się i zniknięcia AOI, dotknięć oraz błędów. Eksport JSON jest dostępny dodatkowo.
 
 Pozycje i dotknięcia są zapisywane w pikselach względem ekranu. Do pomiaru zgodnego z dokumentacją uruchom kioski w trybie pełnoekranowym i przy skalowaniu systemowym 100%. Nie wpisuj danych osobowych podczas sesji; etykiety pól z numerami NIP, BLIK i kodami są maskowane.

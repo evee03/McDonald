@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useKioskStore } from '../../store/kioskStore';
-import { eventLogger, type ResearchVersion, type SessionMetrics } from '../../logger/eventLogger';
+import { eventLogger, type SessionMetrics } from '../../logger/eventLogger';
+import type { StudyOrder } from '../../store/kioskStore';
 
 export const DevPanel: React.FC = () => {
   const {
@@ -10,25 +11,31 @@ export const DevPanel: React.FC = () => {
     setParticipant,
     currentScreen,
     navigateTo,
-    resetAll,
-    setInterfaceVersion,
+    interfaceVersion,
+    studyOrder,
+    studyPhase,
+    setStudyOrder,
+    startSecondPhase,
   } = useKioskStore();
 
   const [isOpen, setIsOpen] = useState(false);
   const [metrics, setMetrics] = useState<SessionMetrics>(eventLogger.getMetrics());
-  const [version, setVersion] = useState<ResearchVersion>('A');
-  const [order, setOrder] = useState<'AB' | 'BA'>('AB');
+  const secondVersion = studyOrder[1];
+  // Uczestnik ukończył S3 pierwszej wersji i czeka na rozpoczęcie drugiej części
+  const isWaitingForSecondPart = studyPhase === 0 && activeScenario === 'S3' && currentScreen === 'payment-success';
 
-  const updateConfiguration = (next: { version?: ResearchVersion; order?: 'AB' | 'BA'; participantId?: string }) => {
-    const config = {
-      version: next.version ?? version,
-      order: next.order ?? order,
-      participantId: next.participantId ?? participantId,
-    };
-    eventLogger.configure(config);
-    if (next.version) setInterfaceVersion(next.version);
-    setVersion(config.version);
-    setOrder(config.order);
+  const handleParticipantCommit = (id: string) => {
+    eventLogger.configure({ participantId: id, order: studyOrder, version: interfaceVersion });
+    setMetrics(eventLogger.getMetrics());
+  };
+
+  const handleOrderChange = (order: StudyOrder) => {
+    setStudyOrder(order);
+    setMetrics(eventLogger.getMetrics());
+  };
+
+  const handleStartSecondPart = () => {
+    startSecondPhase();
     setMetrics(eventLogger.getMetrics());
   };
 
@@ -61,8 +68,8 @@ export const DevPanel: React.FC = () => {
       ? `${match[1]}${String(Number(match[2]) + 1).padStart(match[2].length, '0')}`
       : `${participantId.trim() || 'P'}01`;
 
-    setScenario('S1');
-    resetAll();
+    // Nowy uczestnik: ta sama kolejność, start od pierwszej wersji i S1 (nowy plik sesji)
+    setStudyOrder(studyOrder);
     setParticipant(nextParticipantId);
     setMetrics(eventLogger.getMetrics());
   };
@@ -83,28 +90,37 @@ export const DevPanel: React.FC = () => {
               type="text"
               value={participantId}
               onChange={(e) => setParticipant(e.target.value)}
-              onBlur={(e) => updateConfiguration({ participantId: e.target.value })}
+              onBlur={(e) => handleParticipantCommit(e.target.value)}
               className="dev-input-field"
             />
           </div>
 
           <div className="dev-row">
-            <label htmlFor="dev-version-select">Wersja:</label>
-            <select id="dev-version-select" value={version}
-              onChange={(e) => updateConfiguration({ version: e.target.value as ResearchVersion })} className="dev-select-field">
-              <option value="A">A</option>
-              <option value="B">B</option>
+            <label htmlFor="dev-order-select">Kolejność:</label>
+            <select id="dev-order-select" value={studyOrder}
+              onChange={(e) => handleOrderChange(e.target.value as StudyOrder)} className="dev-select-field">
+              <option value="AB">AB — najpierw A, potem B</option>
+              <option value="BA">BA — najpierw B, potem A</option>
             </select>
           </div>
 
           <div className="dev-row">
-            <label htmlFor="dev-order-select">Kolejność:</label>
-            <select id="dev-order-select" value={order}
-              onChange={(e) => updateConfiguration({ order: e.target.value as 'AB' | 'BA' })} className="dev-select-field">
-              <option value="AB">AB</option>
-              <option value="BA">BA</option>
-            </select>
+            <span>Wersja:</span>
+            <strong id="dev-current-version">{interfaceVersion} (część {studyPhase + 1} z 2)</strong>
           </div>
+
+          {studyPhase === 0 && (
+            <div className="quick-nav-buttons">
+              <button
+                type="button"
+                onClick={handleStartSecondPart}
+                className="dev-btn-small"
+                style={isWaitingForSecondPart ? { fontWeight: 800, outline: '2px solid currentColor' } : undefined}
+              >
+                {isWaitingForSecondPart ? '▶ ' : ''}Rozpocznij część 2 (wersja {secondVersion})
+              </button>
+            </div>
+          )}
 
           <div className="dev-row">
             <label htmlFor="dev-scenario-select">Scenariusz:</label>

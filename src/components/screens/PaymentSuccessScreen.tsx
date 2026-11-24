@@ -7,8 +7,11 @@ import { BrandLogo } from '../common/BrandLogo';
 
 export const PaymentSuccessScreen: React.FC = () => {
   const t = useT();
-  const { activeScenario, resetAll, setScenario, interfaceVersion } = useKioskStore();
+  const { activeScenario, resetAll, setScenario, interfaceVersion, studyPhase } = useKioskStore();
   const isFinalScenario = activeScenario === 'S3';
+  // Po S3 pierwszej wersji uczestnik czeka na badacza; po S3 drugiej wersji badanie się kończy
+  const isWaitingForSecondPart = isFinalScenario && studyPhase === 0;
+  const isStudyFinished = isFinalScenario && studyPhase === 1;
 
   const handleFinishNow = (e: React.MouseEvent) => {
     eventLogger.logTouch('AOI_cel', 'Zakończono zamówienie (Nowe zamówienie)', e, 'payment-success');
@@ -44,7 +47,21 @@ export const PaymentSuccessScreen: React.FC = () => {
       {/* Wersja B: pasek dostępności także na ekranie potwierdzenia */}
       {interfaceVersion === 'B' && <BottomBar />}
 
-      {isFinalScenario && (
+      {isWaitingForSecondPart && (
+        <div className="kiosk-modal-backdrop">
+          <div
+            className="scenario-thanks-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="study-break-title"
+          >
+            <h2 id="study-break-title">{t('Pierwsza część zakończona')}</h2>
+            <p>{t('Dziękujemy. Poczekaj na prowadzącego badanie — za chwilę rozpocznie się druga część.')}</p>
+          </div>
+        </div>
+      )}
+
+      {isStudyFinished && (
         <div className="kiosk-modal-backdrop">
           <div
             className="scenario-thanks-dialog"
