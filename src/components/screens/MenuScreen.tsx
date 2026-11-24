@@ -12,6 +12,7 @@ import { IngredientIcon } from '../common/IngredientIcon';
 import { VisualIcon } from '../common/VisualIcon';
 import { Icon } from '../common/Icon';
 import { BrandLogo } from '../common/BrandLogo';
+import { buttonLike } from '../../utils/buttonLike';
 
 export const MenuScreen: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -299,7 +300,7 @@ export const MenuScreen: React.FC = () => {
                 ) : (
                   <div className="products-3col-grid">
                     {searchResults.map((product) => (
-                      <div key={product.id} className="product-card-tile" onClick={(e) => handleProductClick(product, e)} data-aoi="AOI_cel">
+                      <div {...buttonLike(isVersionB)} key={product.id} className="product-card-tile" onClick={(e) => handleProductClick(product, e)} data-aoi="AOI_cel">
                         <div className="card-visual-wrapper"><VisualIcon label={product.name} kind={product.image} photoKey={product.id} /></div>
                         <div className="card-title-text">{t(product.name)}</div>
                         <div className="card-price-value">{formatPLN(product.price)}</div>
@@ -424,7 +425,7 @@ export const MenuScreen: React.FC = () => {
                     <p className="empty-category-message">{t('Brak produktów w tej kategorii')}</p>
                   )}
                   {filteredProducts.map((product) => (
-                    <div
+                    <div {...buttonLike(isVersionB)}
                       key={product.id}
                       className="product-card-tile"
                       onClick={(e) => handleProductClick(product, e)}

@@ -2,11 +2,12 @@ import React from 'react';
 import { useKioskStore } from '../../store/kioskStore';
 import { eventLogger } from '../../logger/eventLogger';
 import { useT } from '../../i18n';
+import { BottomBar } from '../common/BottomBar';
 import { BrandLogo } from '../common/BrandLogo';
 
 export const PaymentSuccessScreen: React.FC = () => {
   const t = useT();
-  const { activeScenario, resetAll, setScenario } = useKioskStore();
+  const { activeScenario, resetAll, setScenario, interfaceVersion } = useKioskStore();
   const isFinalScenario = activeScenario === 'S3';
 
   const handleFinishNow = (e: React.MouseEvent) => {
@@ -39,6 +40,9 @@ export const PaymentSuccessScreen: React.FC = () => {
           </button>
         )}
       </main>
+
+      {/* Wersja B: pasek dostępności także na ekranie potwierdzenia */}
+      {interfaceVersion === 'B' && <BottomBar />}
 
       {isFinalScenario && (
         <div className="kiosk-modal-backdrop">

@@ -6,6 +6,7 @@ import { VisualIcon } from '../common/VisualIcon';
 import { useT } from '../../i18n';
 import { formatPLN } from '../../utils/formatPrice';
 import { BottomBar } from '../common/BottomBar';
+import { buttonLike } from '../../utils/buttonLike';
 
 export const ComboPromptScreen: React.FC = () => {
   const t = useT();
@@ -70,7 +71,7 @@ export const ComboPromptScreen: React.FC = () => {
 
         <div className="prompt-choice-cards">
           {/* Opcja 1: Zestaw */}
-          <div
+          <div {...buttonLike(isVersionB)}
             className="prompt-card combo-yes-card"
             onClick={handleSelectCombo}
             data-aoi="AOI_cel"
@@ -82,7 +83,7 @@ export const ComboPromptScreen: React.FC = () => {
           </div>
 
           {/* Opcja 2: Tylko ten produkt */}
-          <div
+          <div {...buttonLike(isVersionB)}
             className="prompt-card combo-no-card"
             onClick={handleSelectOnlyProduct}
             data-aoi="AOI_cel"

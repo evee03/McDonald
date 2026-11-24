@@ -5,6 +5,7 @@ import { BottomBar } from '../common/BottomBar';
 import { VisualIcon } from '../common/VisualIcon';
 import { useT } from '../../i18n';
 import { BrandLogo } from '../common/BrandLogo';
+import { buttonLike } from '../../utils/buttonLike';
 
 const DineChoicePhoto: React.FC<{ type: 'dine-in' | 'takeaway' }> = ({ type }) => {
   const isTakeaway = type === 'takeaway';
@@ -17,7 +18,7 @@ const DineChoicePhoto: React.FC<{ type: 'dine-in' | 'takeaway' }> = ({ type }) =
 };
 
 export const DineChoiceScreen: React.FC = () => {
-  const { setDineOption, setLanguage, currentLanguage, navigateTo } = useKioskStore();
+  const { setDineOption, setLanguage, currentLanguage, navigateTo, interfaceVersion } = useKioskStore();
   const t = useT();
 
   const handleSelectDineIn = (e: React.MouseEvent) => {
@@ -48,7 +49,7 @@ export const DineChoiceScreen: React.FC = () => {
 
         <div className="dine-options-grid">
           {/* Opcja 1: Na Miejscu */}
-          <div
+          <div {...buttonLike(interfaceVersion === 'B')}
             className="dine-card-choice"
             onClick={handleSelectDineIn}
             data-aoi="AOI_cel"
@@ -58,7 +59,7 @@ export const DineChoiceScreen: React.FC = () => {
           </div>
 
           {/* Opcja 2: Na Wynos */}
-          <div
+          <div {...buttonLike(interfaceVersion === 'B')}
             className="dine-card-choice"
             onClick={handleSelectTakeaway}
             data-aoi="AOI_cel"
@@ -101,9 +102,21 @@ export const DineChoiceScreen: React.FC = () => {
             >
               {t('Deutsch')} {currentLanguage === 'de' && <span className="pill-check" aria-hidden="true">✓</span>}
             </button>
+
+            {/* Wersja B: wszystkie dostępne języki bezpośrednio na ekranie */}
+            {interfaceVersion === 'B' && (
+              <button
+                type="button"
+                className={`lang-pill-btn ${currentLanguage === 'ua' ? 'active' : ''}`}
+                onClick={(e) => handleLanguageChange('ua', 'Українська', e)}
+                data-aoi="AOI_cel"
+              >
+                Українська {currentLanguage === 'ua' && <span className="pill-check" aria-hidden="true">✓</span>}
+              </button>
+            )}
           </div>
 
-          <button
+          {interfaceVersion !== 'B' && <button
             type="button"
             className="btn-more-languages"
             onClick={(e) => {
@@ -113,7 +126,7 @@ export const DineChoiceScreen: React.FC = () => {
             data-aoi="AOI_cel"
           >
             {t('Dostępne języki')}
-          </button>
+          </button>}
         </div>
       </main>
 

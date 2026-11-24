@@ -6,6 +6,7 @@ import { VisualIcon } from '../common/VisualIcon';
 import { useT } from '../../i18n';
 import { DineOptionButton } from '../common/DineOptionButton';
 import { BrandLogo } from '../common/BrandLogo';
+import { buttonLike } from '../../utils/buttonLike';
 
 export const PaymentMethodScreen: React.FC = () => {
   const t = useT();
@@ -39,7 +40,7 @@ export const PaymentMethodScreen: React.FC = () => {
 
         <div className="payment-method-choices">
           {/* Główny kafelek: Zapłać tutaj kartą lub BLIKIEM */}
-          <div
+          <div {...buttonLike(interfaceVersion === 'B')}
             className="payment-card-option terminal-card-option"
             onClick={handleCardOrBlik}
             data-aoi="AOI_cel"

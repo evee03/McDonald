@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useKioskStore } from '../../store/kioskStore';
 import { eventLogger } from '../../logger/eventLogger';
 import { useT } from '../../i18n';
+import { BottomBar } from '../common/BottomBar';
 import { BrandLogo } from '../common/BrandLogo';
 
 export const PaymentProcessingScreen: React.FC = () => {
@@ -91,6 +92,9 @@ export const PaymentProcessingScreen: React.FC = () => {
           </div>
         )}
       </main>
+
+      {/* Wersja B: pasek dostępności (rozmiar czcionki, obniżenie ekranu) również podczas płatności */}
+      {interfaceVersion === 'B' && <BottomBar />}
     </div>
   );
 };

@@ -5,10 +5,11 @@ import { products, upsellProducts } from '../../data/products';
 import { VisualIcon } from '../common/VisualIcon';
 import { useT } from '../../i18n';
 import { formatPLN } from '../../utils/formatPrice';
+import { buttonLike } from '../../utils/buttonLike';
 
 export const UpsellModal: React.FC = () => {
   const t = useT();
-  const { activeModal, closeModal, addProductToCart, navigateTo, currentScreen } = useKioskStore();
+  const { activeModal, closeModal, addProductToCart, navigateTo, currentScreen, interfaceVersion } = useKioskStore();
 
   if (activeModal !== 'upsell') return null;
 
@@ -36,7 +37,7 @@ export const UpsellModal: React.FC = () => {
 
         <div className="upsell-grid">
           {suggestedList.map((item) => (
-            <div
+            <div {...buttonLike(interfaceVersion === 'B')}
               key={item.id}
               className="upsell-item-card"
               onClick={(e) => handleSelectUpsell(item, e)}

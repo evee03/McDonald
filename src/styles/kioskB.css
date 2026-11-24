@@ -1730,7 +1730,7 @@
 .kiosk-version-b .kiosk-screen-viewport.font-size-level-2 .combo-stepper-btn {
   padding: 6px 4px;
   gap: 5px;
-  min-height: 42px;
+  min-height: 44px;
 }
 
 .kiosk-version-b .kiosk-screen-viewport.font-size-level-1 .combo-stepper-btn .step-circle,
@@ -3555,4 +3555,14 @@
 
 .kiosk-version-b .brand-logo--standalone {
   font-size: 38px;
+}
+
+/* ============================================================
+   WERSJA B — FOKUS KLAWIATURY
+   Widoczna obwódka dla kafelków i przycisków obsługiwanych klawiaturą.
+   ============================================================ */
+.kiosk-version-b [role="button"]:focus-visible,
+.kiosk-version-b button:focus-visible {
+  outline: 3px solid #1e293b;
+  outline-offset: 2px;
 }

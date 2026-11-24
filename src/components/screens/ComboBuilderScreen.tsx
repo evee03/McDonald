@@ -14,6 +14,7 @@ import { Icon } from '../common/Icon';
 import { ProductVisual } from '../common/ProductVisual';
 import { ConfirmDialog } from '../modals/ConfirmDialog';
 import { BrandLogo } from '../common/BrandLogo';
+import { buttonLike } from '../../utils/buttonLike';
 
 export const ComboBuilderScreen: React.FC = () => {
   const t = useT();
@@ -293,7 +294,7 @@ export const ComboBuilderScreen: React.FC = () => {
                 <div className="step-view-block">
                   <h2 className="step-heading-text">{t('Wybierz rozmiar zestawu:')}</h2>
                   <div className="combo-cards-2col">
-                    <div
+                    <div {...buttonLike(true, tempCombo.size === 'standard')}
                       className={`combo-choice-box ${tempCombo.size === 'standard' ? 'selected' : ''}`}
                       onClick={(e) => {
                         eventLogger.logTouch('AOI_cel', 'Wybór: Zestaw Standardowy', e, 'combo-builder');
@@ -307,7 +308,7 @@ export const ComboBuilderScreen: React.FC = () => {
                       <div className="choice-price">{formatPLN(getComboBasePrice(tempCombo.baseProduct.price, 'standard'))}</div>
                     </div>
 
-                    <div
+                    <div {...buttonLike(true, tempCombo.size === 'large')}
                       className={`combo-choice-box ${tempCombo.size === 'large' ? 'selected' : ''}`}
                       onClick={(e) => {
                         eventLogger.logTouch('AOI_cel', 'Wybór: Zestaw Powiększony (+3,00 zł)', e, 'combo-builder');
@@ -329,7 +330,7 @@ export const ComboBuilderScreen: React.FC = () => {
                 <div className="step-view-block">
                   <h2 className="step-heading-text">{t('Wybierz dodatek do zestawu:')}</h2>
                   <div className="combo-cards-2col">
-                    <div
+                    <div {...buttonLike(true, tempCombo.side === 'frytki')}
                       className={`combo-choice-box ${tempCombo.side === 'frytki' ? 'selected' : ''}`}
                       onClick={(e) => {
                         eventLogger.logTouch('AOI_cel', 'Wybór dodatku: Frytki', e, 'combo-builder');
@@ -343,7 +344,7 @@ export const ComboBuilderScreen: React.FC = () => {
                       <span className="choice-subtext">{t('Chrupiące złociste frytki')}</span>
                     </div>
 
-                    <div
+                    <div {...buttonLike(true, tempCombo.side === 'salatka')}
                       className={`combo-choice-box ${tempCombo.side === 'salatka' ? 'selected' : ''}`}
                       onClick={(e) => {
                         eventLogger.logTouch('AOI_cel', 'Wybór dodatku: Sałatka', e, 'combo-builder');
@@ -366,7 +367,7 @@ export const ComboBuilderScreen: React.FC = () => {
                   <h2 className="step-heading-text">{t('Wybierz sos do dodatku:')}</h2>
                   <div className="sauces-grid-layout">
                     {frySauces.map((sauce) => (
-                      <div
+                      <div {...buttonLike(true, tempCombo.sauce?.id === sauce.id)}
                         key={sauce.id}
                         className={`sauce-tile-box ${tempCombo.sauce?.id === sauce.id ? 'selected' : ''}`}
                         onClick={(e) => {
@@ -432,7 +433,7 @@ export const ComboBuilderScreen: React.FC = () => {
 
                   <div className="drinks-grid-layout">
                     {filteredDrinks.map((drink) => (
-                      <div
+                      <div {...buttonLike(true, tempCombo.drink?.id === drink.id)}
                         key={drink.id}
                         className={`drink-tile-box ${tempCombo.drink?.id === drink.id ? 'selected' : ''}`}
                         onClick={(e) => {
@@ -460,7 +461,7 @@ export const ComboBuilderScreen: React.FC = () => {
                 <div className="step-view-block">
                   <h2 className="step-heading-text">{t('Wybierz extra dodatek do zestawu:')}</h2>
                   <div className="combo-cards-2col">
-                    <div
+                    <div {...buttonLike(true, tempCombo.extra?.id === 'sundae-caramel')}
                       className={`combo-choice-box ${tempCombo.extra?.id === 'sundae-caramel' ? 'selected' : ''}`}
                       onClick={(e) => {
                         eventLogger.logTouch('AOI_cel', 'Wybór extra dodatku: Lody', e, 'combo-builder');
@@ -475,7 +476,7 @@ export const ComboBuilderScreen: React.FC = () => {
                       <div className="choice-price">+0,90 zł</div>
                     </div>
 
-                    <div
+                    <div {...buttonLike(true, tempCombo.extra?.id === 'no-thanks')}
                       className={`combo-choice-box ${tempCombo.extra?.id === 'no-thanks' ? 'selected' : ''}`}
                       onClick={(e) => {
                         eventLogger.logTouch('AOI_cel', 'Brak extra dodatku (Nie, dziękuję)', e, 'combo-builder');
