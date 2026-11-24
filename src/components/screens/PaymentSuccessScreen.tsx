@@ -2,6 +2,7 @@ import React from 'react';
 import { useKioskStore } from '../../store/kioskStore';
 import { eventLogger } from '../../logger/eventLogger';
 import { useT } from '../../i18n';
+import { BrandLogo } from '../common/BrandLogo';
 
 export const PaymentSuccessScreen: React.FC = () => {
   const t = useT();
@@ -18,7 +19,7 @@ export const PaymentSuccessScreen: React.FC = () => {
   return (
     <div className="kiosk-page-view payment-success-page">
       <header className="success-header">
-        <div className="kiosk-neutral-logo">M</div>
+        <BrandLogo variant="standalone" as="div" className="kiosk-neutral-logo" />
       </header>
 
       <main className="success-body-center">

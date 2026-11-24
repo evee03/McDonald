@@ -3538,3 +3538,21 @@
   border: 1px solid #cbd5e1;
   margin-left: -1px;
 }
+
+/* ============================================================
+   WERSJA B — WSPÓLNE LOGO (BrandLogo)
+   Jeden rozmiar w nagłówkach z tytułem i jeden dla samodzielnego logo.
+   ============================================================ */
+.kiosk-version-b .brand-logo {
+  color: var(--primary-gold);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.kiosk-version-b .brand-logo--compact {
+  font-size: 28px;
+}
+
+.kiosk-version-b .brand-logo--standalone {
+  font-size: 38px;
+}

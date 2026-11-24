@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useKioskStore } from '../../store/kioskStore';
 import { eventLogger } from '../../logger/eventLogger';
 import { useT } from '../../i18n';
+import { Icon } from '../common/Icon';
 
 export const DineOptionChangeModal: React.FC = () => {
   const t = useT();
@@ -45,12 +46,7 @@ export const DineOptionChangeModal: React.FC = () => {
         data-aoi="AOI_cel"
       >
         <div className="dine-change-icon-bubble" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="17 1 21 5 17 9" />
-            <path d="M3 11V9a4 4 0 0 1 4-4h14" />
-            <polyline points="7 23 3 19 7 15" />
-            <path d="M21 13v2a4 4 0 0 1-4 4H3" />
-          </svg>
+          <Icon name="swap" size={26} />
         </div>
 
         <h2 className="restart-dialog-title">{t('Zmiana formy zamówienia')}</h2>
@@ -71,13 +67,7 @@ export const DineOptionChangeModal: React.FC = () => {
             data-aoi="AOI_cel"
           >
             <span className="dine-change-card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 2v20" />
-                <path d="M21 7V2h-6v5a3 3 0 0 0 3 3h0a3 3 0 0 0 3-3Z" />
-                <path d="M3 2v6a3 3 0 0 0 3 3v11" />
-                <path d="M3 2v5" />
-                <path d="M6 2v5" />
-              </svg>
+              <Icon name="dine-in" size={38} strokeWidth={1.9} />
             </span>
             <div className="dine-change-card-info">
               <span className="dine-change-card-title">{t('Na Miejscu')}</span>
@@ -100,11 +90,7 @@ export const DineOptionChangeModal: React.FC = () => {
             data-aoi="AOI_cel"
           >
             <span className="dine-change-card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-                <path d="M3 6h18" />
-                <path d="M16 10a4 4 0 0 1-8 0" />
-              </svg>
+              <Icon name="takeaway" size={38} strokeWidth={1.9} />
             </span>
             <div className="dine-change-card-info">
               <span className="dine-change-card-title">{t('Na Wynos')}</span>

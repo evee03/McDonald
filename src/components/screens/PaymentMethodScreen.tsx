@@ -5,6 +5,7 @@ import { BottomBar } from '../common/BottomBar';
 import { VisualIcon } from '../common/VisualIcon';
 import { useT } from '../../i18n';
 import { DineOptionButton } from '../common/DineOptionButton';
+import { BrandLogo } from '../common/BrandLogo';
 
 export const PaymentMethodScreen: React.FC = () => {
   const t = useT();
@@ -29,7 +30,7 @@ export const PaymentMethodScreen: React.FC = () => {
   return (
     <div className="kiosk-page-view payment-method-page">
       <header className="payment-method-header">
-        <div className="kiosk-neutral-logo">M</div>
+        <BrandLogo variant="standalone" as="div" className="kiosk-neutral-logo" />
         <DineOptionButton sourceScreen="payment-method" />
       </header>
 

@@ -5,12 +5,18 @@ import { BottomBar } from '../common/BottomBar';
 import { VisualIcon } from '../common/VisualIcon';
 import { IngredientIcon } from '../common/IngredientIcon';
 import { useT } from '../../i18n';
-import { formatPrice } from '../../utils/formatPrice';
+import { formatPLN } from '../../utils/formatPrice';
 import { getDisplayedIngredients } from '../../utils/productIngredients';
 import { AllergensScrollbar } from '../common/AllergensScrollbar';
 import { DineOptionButton } from '../common/DineOptionButton';
 import { getComboProductLabel } from '../../data/products';
 import type { CartItem } from '../../store/kioskStore';
+import { QuantityStepper } from '../common/QuantityStepper';
+import { Icon } from '../common/Icon';
+import { ProductVisual } from '../common/ProductVisual';
+import { ConfirmDialog } from '../modals/ConfirmDialog';
+import { ComboElements } from '../common/ComboElements';
+import { BrandLogo } from '../common/BrandLogo';
 
 export const CartScreen: React.FC = () => {
   const t = useT();
@@ -52,7 +58,7 @@ export const CartScreen: React.FC = () => {
   };
 
   const handleCheckoutOrder = (e: React.MouseEvent) => {
-    eventLogger.logTouch('AOI_cel', `Złożenie zamówienia (Suma: ${formatPrice(total)} zł)`, e, 'cart', {
+    eventLogger.logTouch('AOI_cel', `Złożenie zamówienia (Suma: ${formatPLN(total)})`, e, 'cart', {
       total,
       itemsCount: cart.length,
     });
@@ -64,7 +70,7 @@ export const CartScreen: React.FC = () => {
       {/* Nagłówek koszyka */}
       <header className="cart-top-header">
         <div className="cart-header-left">
-          <span className="cart-brand-m">M</span>
+          <BrandLogo className="cart-brand-m" />
           <h1 className="cart-header-title">{t('Twoje zamówienie')}</h1>
         </div>
         <DineOptionButton sourceScreen="cart" />
@@ -118,7 +124,7 @@ export const CartScreen: React.FC = () => {
                             </span>
                           )}
                         </h2>
-                        <div className="cart-item-price-sum">{formatPrice(itemTotal)} zł</div>
+                        <div className="cart-item-price-sum">{formatPLN(itemTotal)}</div>
                       </div>
 
                       {/* Notatka o personalizacji składników */}
@@ -133,38 +139,22 @@ export const CartScreen: React.FC = () => {
 
                   {/* Dolny wiersz: Stepper ilości (lewa) + Przyciski akcji (prawa) */}
                   <div className="cart-b-item-bottom">
-                    <div className="cart-qty-picker">
-                      <button
-                        type="button"
-                        className="btn-cart-qty-minus"
-                        disabled={item.quantity <= 1}
-                        onClick={(e) => {
-                          eventLogger.logTouch('AOI_cel', 'Zmniejsz ilość pozycji w koszyku', e, 'cart');
-                          updateCartQuantity(item.id, -1);
-                        }}
-                        data-aoi="AOI_cel"
-                        aria-label={t('Zmniejsz ilość')}
-                        title={t('Zmniejsz ilość')}
-                      >
-                        <span className="qty-symbol" aria-hidden="true">−</span>
-                        <span className="qty-text-label">{t('Zmniejsz')}</span>
-                      </button>
-                      <span className="cart-qty-number">{item.quantity}</span>
-                      <button
-                        type="button"
-                        className="btn-cart-qty-plus"
-                        onClick={(e) => {
-                          eventLogger.logTouch('AOI_cel', 'Zwiększ ilość pozycji w koszyku', e, 'cart');
-                          updateCartQuantity(item.id, 1);
-                        }}
-                        data-aoi="AOI_cel"
-                        aria-label={t('Zwiększ ilość')}
-                        title={t('Zwiększ ilość')}
-                      >
-                        <span className="qty-symbol" aria-hidden="true">+</span>
-                        <span className="qty-text-label">{t('Zwiększ')}</span>
-                      </button>
-                    </div>
+                    <QuantityStepper
+                      value={item.quantity}
+                      min={1}
+                      onDecrease={(e) => {
+                        eventLogger.logTouch('AOI_cel', 'Zmniejsz ilość pozycji w koszyku', e, 'cart');
+                        updateCartQuantity(item.id, -1);
+                      }}
+                      onIncrease={(e) => {
+                        eventLogger.logTouch('AOI_cel', 'Zwiększ ilość pozycji w koszyku', e, 'cart');
+                        updateCartQuantity(item.id, 1);
+                      }}
+                      decreaseLabel="Zmniejsz ilość"
+                      increaseLabel="Zwiększ ilość"
+                      labelSuffix={t(item.product.name)}
+                      classNames={{ root: 'cart-qty-picker', button: '', minus: 'btn-cart-qty-minus', plus: 'btn-cart-qty-plus', value: 'cart-qty-number' }}
+                    />
 
                     <button
                       type="button"
@@ -177,10 +167,7 @@ export const CartScreen: React.FC = () => {
                       title={t('Usuń pozycję')}
                     >
                       <span className="btn-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                          <polyline points="3 6 5 6 21 6" />
-                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                        </svg>
+                        <Icon name="trash" />
                       </span>
                       <span>{t('Usuń')}</span>
                     </button>
@@ -197,13 +184,9 @@ export const CartScreen: React.FC = () => {
                       >
                         <span className="btn-icon" aria-hidden="true">
                           {isExpanded ? (
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                              <polyline points="18 15 12 9 6 15" />
-                            </svg>
+                            <Icon name="chevron-up" />
                           ) : (
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                              <polyline points="6 9 12 15 18 9" />
-                            </svg>
+                            <Icon name="chevron-down" />
                           )}
                         </span>
                         <span>{isExpanded ? t('Ukryj szczegóły') : t('Pokaż szczegóły')}</span>
@@ -215,52 +198,7 @@ export const CartScreen: React.FC = () => {
                   {hasDetails && isExpanded && (
                     <div className="cart-combo-expanded-drawer">
                       {item.isCombo && item.comboConfig ? (
-                        <div className="combo-elements-preview-grid">
-                          <div className="preview-sub-box">
-                            <span className="preview-icon">
-                              {item.product.id.startsWith('sauce-')
-                                ? <IngredientIcon id={item.product.id} label={item.product.name} />
-                                : <VisualIcon kind={item.product.image} label={item.product.name} photoKey={item.product.id} />}
-                            </span>
-                            <span className="preview-label">{t(item.product.name)}</span>
-                          </div>
-                          <div className="preview-sub-box">
-                            <span className="preview-icon">
-                              {item.comboConfig.side === 'frytki'
-                                ? <VisualIcon kind="fries" label="Frytki" />
-                                : item.comboConfig.side === 'salatka'
-                                  ? <IngredientIcon id="salad" label="Sałatka" />
-                                  : <span>—</span>}
-                            </span>
-                            <span className="preview-label">
-                              {item.comboConfig.side
-                                ? t(item.comboConfig.side === 'frytki' ? 'Frytki' : 'Sałatka')
-                                : t('Nie wybrano')}
-                            </span>
-                          </div>
-                          <div className="preview-sub-box">
-                            <span className="preview-icon">
-                              {item.comboConfig.sauce
-                                ? <IngredientIcon id={item.comboConfig.sauce.id} label={item.comboConfig.sauce.name} />
-                                : <span>—</span>}
-                            </span>
-                            <span className="preview-label">{item.comboConfig.sauce ? t(item.comboConfig.sauce.name) : t('Nie wybrano')}</span>
-                          </div>
-                          <div className="preview-sub-box">
-                            <span className="preview-icon">
-                              {item.comboConfig.drink
-                                ? <VisualIcon kind={item.comboConfig.drink.image} label={item.comboConfig.drink.name} photoKey={item.comboConfig.drink.id} />
-                                : <span>—</span>}
-                            </span>
-                            <span className="preview-label">{item.comboConfig.drink ? t(item.comboConfig.drink.name) : t('Nie wybrano')}</span>
-                          </div>
-                          {item.comboConfig.extra && (
-                            <div className="preview-sub-box">
-                              <span className="preview-icon"><VisualIcon kind={item.comboConfig.extra.image} label={item.comboConfig.extra.name} /></span>
-                              <span className="preview-label">{t(item.comboConfig.extra.name)}</span>
-                            </div>
-                          )}
-                        </div>
+                        <ComboElements product={item.product} combo={item.comboConfig} variant="cart" />
                       ) : (
                         <div className="product-ingredients-preview-grid">
                           {displayedIngredients.map((ingredient) => (
@@ -372,7 +310,7 @@ export const CartScreen: React.FC = () => {
                           )}
                         </button>
                       </div>
-                      <div className="cart-item-price-sum">{formatPrice(itemTotal)} zł</div>
+                      <div className="cart-item-price-sum">{formatPLN(itemTotal)}</div>
                     </div>
                     <button
                       type="button"
@@ -477,7 +415,7 @@ export const CartScreen: React.FC = () => {
         <div className="cart-bottom-checkout-panel">
           <div className="cart-total-display-row">
             <span className="total-label-text">{t('Suma')}</span>
-            <span className="total-value-big">{formatPrice(total)} zł</span>
+            <span className="total-value-big">{formatPLN(total)}</span>
           </div>
 
           <div className="cart-main-action-buttons">
@@ -504,82 +442,31 @@ export const CartScreen: React.FC = () => {
 
       {/* Modal potwierdzenia usunięcia pozycji (Wersja B) */}
       {isVersionB && itemToDelete && (
-        <div
-          className="kiosk-modal-backdrop"
-          onClick={(e) => {
-            eventLogger.logTouch('AOI_wstecz', 'Anuluj usunięcie pozycji z koszyka (kliknięcie tła)', e, 'cart');
+        <ConfirmDialog
+          title={t('Usunąć tę pozycję?')}
+          message={t('Czy na pewno chcesz usunąć tę pozycję ze swojego zamówienia?')}
+          preview={{
+            visual: <ProductVisual product={itemToDelete.product} />,
+            name: `${itemToDelete.quantity}× ${t(itemToDelete.isCombo ? getComboProductLabel(itemToDelete.product.name) : itemToDelete.product.name)}`,
+            price: itemToDelete.calculatedUnitPrice * itemToDelete.quantity,
+          }}
+          cancelLabel={t('Anuluj')}
+          confirmLabel={t('Usuń')}
+          onCancel={(e, viaBackdrop) => {
+            eventLogger.logTouch(
+              'AOI_wstecz',
+              viaBackdrop ? 'Anuluj usunięcie pozycji z koszyka (kliknięcie tła)' : 'Anuluj usunięcie pozycji z koszyka',
+              e,
+              'cart'
+            );
             setItemToDelete(null);
           }}
-        >
-          <div
-            className="kiosk-remove-item-dialog animated-pop"
-            onClick={(e) => e.stopPropagation()}
-            data-aoi="AOI_cel"
-          >
-            <div className="remove-item-icon-bubble" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#dc2626" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="3 6 5 6 21 6" />
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                <line x1="10" y1="11" x2="10" y2="17" />
-                <line x1="14" y1="11" x2="14" y2="17" />
-              </svg>
-            </div>
-
-            <h2 className="remove-dialog-title">{t('Usunąć tę pozycję?')}</h2>
-            <p className="remove-dialog-subtitle">
-              {t('Czy na pewno chcesz usunąć tę pozycję ze swojego zamówienia?')}
-            </p>
-
-            <div className="remove-dialog-item-preview">
-              <div className="remove-item-visual">
-                {itemToDelete.product.id.startsWith('sauce-') ? (
-                  <IngredientIcon id={itemToDelete.product.id} label={itemToDelete.product.name} />
-                ) : (
-                  <VisualIcon
-                    kind={itemToDelete.product.image}
-                    label={itemToDelete.product.name}
-                    photoKey={itemToDelete.product.id}
-                  />
-                )}
-              </div>
-              <div className="remove-item-info">
-                <span className="remove-item-name">
-                  {itemToDelete.quantity}× {t(itemToDelete.isCombo ? getComboProductLabel(itemToDelete.product.name) : itemToDelete.product.name)}
-                </span>
-                <span className="remove-item-price">
-                  {formatPrice(itemToDelete.calculatedUnitPrice * itemToDelete.quantity)} zł
-                </span>
-              </div>
-            </div>
-
-            <div className="remove-dialog-buttons">
-              <button
-                type="button"
-                className="btn-remove-cancel"
-                onClick={(e) => {
-                  eventLogger.logTouch('AOI_wstecz', 'Anuluj usunięcie pozycji z koszyka', e, 'cart');
-                  setItemToDelete(null);
-                }}
-                data-aoi="AOI_wstecz"
-              >
-                {t('Anuluj')}
-              </button>
-
-              <button
-                type="button"
-                className="btn-remove-confirm"
-                onClick={(e) => {
-                  eventLogger.logTouch('AOI_cel', `Potwierdź usunięcie pozycji: ${itemToDelete.product.name}`, e, 'cart');
-                  removeCartItem(itemToDelete.id);
-                  setItemToDelete(null);
-                }}
-                data-aoi="AOI_cel"
-              >
-                {t('Usuń')}
-              </button>
-            </div>
-          </div>
-        </div>
+          onConfirm={(e) => {
+            eventLogger.logTouch('AOI_cel', `Potwierdź usunięcie pozycji: ${itemToDelete.product.name}`, e, 'cart');
+            removeCartItem(itemToDelete.id);
+            setItemToDelete(null);
+          }}
+        />
       )}
 
       <BottomBar />

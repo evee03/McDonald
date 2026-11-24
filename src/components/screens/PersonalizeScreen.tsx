@@ -7,7 +7,9 @@ import { IngredientIcon } from '../common/IngredientIcon';
 import { AllergensScrollbar } from '../common/AllergensScrollbar';
 import { BottomBar } from '../common/BottomBar';
 import { useT } from '../../i18n';
-import { formatPrice } from '../../utils/formatPrice';
+import { formatPLN } from '../../utils/formatPrice';
+import { QuantityStepper } from '../common/QuantityStepper';
+import { Icon } from '../common/Icon';
 
 export const PersonalizeScreen: React.FC = () => {
   const t = useT();
@@ -64,7 +66,7 @@ export const PersonalizeScreen: React.FC = () => {
             <span className="summary-product-emoji"><VisualIcon kind={selectedProduct.image} label={selectedProduct.name} photoKey={selectedProduct.id} /></span>
             <div className="summary-text-block">
               <strong className="summary-title">{t(selectedProduct.name)}</strong>
-              <div className="summary-price">{formatPrice(selectedProduct.price)} zł</div>
+              <div className="summary-price">{formatPLN(selectedProduct.price)}</div>
             </div>
           </div>
 
@@ -76,10 +78,7 @@ export const PersonalizeScreen: React.FC = () => {
           >
             {isVersionB && (
               <span className="btn-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                  <polyline points="3 3 3 8 8 8" />
-                </svg>
+                <Icon name="reset" size={15} />
               </span>
             )}
             <span>{t('Zresetuj zmiany')}</span>
@@ -103,47 +102,43 @@ export const PersonalizeScreen: React.FC = () => {
                     <span className="ing-name-text">{t(ing.name)}</span>
                   </div>
 
-                  <div className="ing-quantity-controls">
-                    <button
-                      type="button"
-                      className="ing-qty-btn ing-minus"
-                      disabled={ing.quantity <= ing.minQuantity}
-                      onClick={(e) => handleQtyChange(ing.id, ing.name, -1, e)}
-                      data-aoi="AOI_cel"
-                      aria-label={isVersionB ? `${t('Zmniejsz')}: ${t(ing.name)}` : undefined}
-                      title={isVersionB ? t('Zmniejsz') : undefined}
-                    >
-                      {isVersionB ? (
-                        <>
-                          <span className="qty-symbol" aria-hidden="true">−</span>
-                          <span className="qty-text-label">{t('Zmniejsz')}</span>
-                        </>
-                      ) : (
-                        '—'
-                      )}
-                    </button>
+                  {isVersionB ? (
+                    <QuantityStepper
+                      value={ing.quantity}
+                      min={ing.minQuantity}
+                      max={ing.maxQuantity}
+                      onDecrease={(e) => handleQtyChange(ing.id, ing.name, -1, e)}
+                      onIncrease={(e) => handleQtyChange(ing.id, ing.name, 1, e)}
+                      decreaseLabel="Zmniejsz"
+                      increaseLabel="Zwiększ"
+                      labelSuffix={t(ing.name)}
+                      classNames={{ root: 'ing-quantity-controls', button: 'ing-qty-btn', minus: 'ing-minus', plus: 'ing-plus', value: 'ing-qty-display' }}
+                    />
+                  ) : (
+                    <div className="ing-quantity-controls">
+                      <button
+                        type="button"
+                        className="ing-qty-btn ing-minus"
+                        disabled={ing.quantity <= ing.minQuantity}
+                        onClick={(e) => handleQtyChange(ing.id, ing.name, -1, e)}
+                        data-aoi="AOI_cel"
+                      >
+                        —
+                      </button>
 
-                    <span className="ing-qty-display">{ing.quantity}</span>
+                      <span className="ing-qty-display">{ing.quantity}</span>
 
-                    <button
-                      type="button"
-                      className="ing-qty-btn ing-plus"
-                      disabled={ing.quantity >= ing.maxQuantity}
-                      onClick={(e) => handleQtyChange(ing.id, ing.name, 1, e)}
-                      data-aoi="AOI_cel"
-                      aria-label={isVersionB ? `${t('Zwiększ')}: ${t(ing.name)}` : undefined}
-                      title={isVersionB ? t('Zwiększ') : undefined}
-                    >
-                      {isVersionB ? (
-                        <>
-                          <span className="qty-symbol" aria-hidden="true">+</span>
-                          <span className="qty-text-label">{t('Zwiększ')}</span>
-                        </>
-                      ) : (
-                        '+'
-                      )}
-                    </button>
-                  </div>
+                      <button
+                        type="button"
+                        className="ing-qty-btn ing-plus"
+                        disabled={ing.quantity >= ing.maxQuantity}
+                        onClick={(e) => handleQtyChange(ing.id, ing.name, 1, e)}
+                        data-aoi="AOI_cel"
+                      >
+                        +
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

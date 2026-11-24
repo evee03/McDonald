@@ -4,6 +4,7 @@ import { eventLogger } from '../../logger/eventLogger';
 import { BottomBar } from '../common/BottomBar';
 import { VisualIcon } from '../common/VisualIcon';
 import { useT } from '../../i18n';
+import { BrandLogo } from '../common/BrandLogo';
 
 const DineChoicePhoto: React.FC<{ type: 'dine-in' | 'takeaway' }> = ({ type }) => {
   const isTakeaway = type === 'takeaway';
@@ -39,7 +40,7 @@ export const DineChoiceScreen: React.FC = () => {
   return (
     <div className="kiosk-page-view dine-choice-page">
       <div className="dine-choice-header">
-        <div className="kiosk-neutral-logo">M</div>
+        <BrandLogo variant="standalone" as="div" className="kiosk-neutral-logo" />
       </div>
 
       <main className="dine-choice-body">

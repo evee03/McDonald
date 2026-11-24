@@ -3,7 +3,7 @@ import { pluralPl, useT } from '../../i18n';
 import { eventLogger } from '../../logger/eventLogger';
 import type { FontSizeLevel } from '../../store/kioskStore';
 import { useKioskStore } from '../../store/kioskStore';
-import { formatPrice } from '../../utils/formatPrice';
+import { formatPLN } from '../../utils/formatPrice';
 import { VisualIcon } from './VisualIcon';
 
 export const BottomBar: React.FC = () => {
@@ -69,7 +69,7 @@ export const BottomBar: React.FC = () => {
                       ? t('1 produkt')
                       : `${count} ${t(pluralPl(count, 'produkt', 'produkty', 'produktów'))}`}
                 </span>
-                <span className="bb-b-cart-price">{formatPrice(total)} zł</span>
+                <span className="bb-b-cart-price">{formatPLN(total)}</span>
               </div>
             </div>
             <button
@@ -132,7 +132,7 @@ export const BottomBar: React.FC = () => {
             <span className="cart-icon"><VisualIcon kind="bag" label="Koszyk" /></span>
             {count > 0 && <span className="cart-counter">{count}</span>}
           </div>
-          <span className="cart-price-text">{formatPrice(total)} zł</span>
+          <span className="cart-price-text">{formatPLN(total)}</span>
         </div>
 
         <button

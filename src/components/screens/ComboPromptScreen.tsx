@@ -4,7 +4,7 @@ import { eventLogger } from '../../logger/eventLogger';
 import { Header } from '../common/Header';
 import { VisualIcon } from '../common/VisualIcon';
 import { useT } from '../../i18n';
-import { formatPrice } from '../../utils/formatPrice';
+import { formatPLN } from '../../utils/formatPrice';
 import { BottomBar } from '../common/BottomBar';
 
 export const ComboPromptScreen: React.FC = () => {
@@ -91,7 +91,7 @@ export const ComboPromptScreen: React.FC = () => {
               <span className="single-icon-big"><VisualIcon kind={selectedProduct.image} label={selectedProduct.name} photoKey={selectedProduct.id} /></span>
             </div>
             <h2 className="prompt-card-label">{t('Chcę tylko ten produkt')}</h2>
-            <div className="prompt-card-single-price">{formatPrice(selectedProduct.price * pendingComboQuantity)} zł</div>
+            <div className="prompt-card-single-price">{formatPLN(selectedProduct.price * pendingComboQuantity)}</div>
           </div>
         </div>
 

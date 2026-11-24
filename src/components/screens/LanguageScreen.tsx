@@ -3,6 +3,7 @@ import { useKioskStore } from '../../store/kioskStore';
 import { eventLogger } from '../../logger/eventLogger';
 import { useT } from '../../i18n';
 import { BottomBar } from '../common/BottomBar';
+import { BrandLogo } from '../common/BrandLogo';
 
 const languages = [
   { id: 'pl', label: 'Polski', nativeLabel: 'Polski' },
@@ -28,7 +29,7 @@ export const LanguageScreen: React.FC = () => {
   return (
     <div className="kiosk-page-view language-select-page">
       <header className="language-screen-header">
-        <span className="language-screen-logo" aria-label="McDonald's">M</span>
+        <BrandLogo variant="standalone" className="language-screen-logo" ariaLabel="Logo" />
       </header>
 
       <main className="language-screen-main">

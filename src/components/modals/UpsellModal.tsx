@@ -4,7 +4,7 @@ import { eventLogger } from '../../logger/eventLogger';
 import { products, upsellProducts } from '../../data/products';
 import { VisualIcon } from '../common/VisualIcon';
 import { useT } from '../../i18n';
-import { formatPrice } from '../../utils/formatPrice';
+import { formatPLN } from '../../utils/formatPrice';
 
 export const UpsellModal: React.FC = () => {
   const t = useT();
@@ -45,7 +45,7 @@ export const UpsellModal: React.FC = () => {
               {item.isNew && <span className="upsell-new-tag">{t('Nowość!')}</span>}
               <div className="upsell-item-image"><VisualIcon kind={item.image} label={item.name} photoKey={item.id} /></div>
               <div className="upsell-item-name">{t(item.name)}</div>
-              <div className="upsell-item-price">{formatPrice(item.price)} zł</div>
+              <div className="upsell-item-price">{formatPLN(item.price)}</div>
             </div>
           ))}
         </div>

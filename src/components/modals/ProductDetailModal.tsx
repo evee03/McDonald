@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useT } from '../../i18n';
 import { eventLogger } from '../../logger/eventLogger';
 import { useKioskStore } from '../../store/kioskStore';
-import { formatPrice } from '../../utils/formatPrice';
+import { formatPLN } from '../../utils/formatPrice';
 import { IngredientIcon } from '../common/IngredientIcon';
 import { VisualIcon } from '../common/VisualIcon';
+import { QuantityStepper } from '../common/QuantityStepper';
+import { Icon } from '../common/Icon';
 
 export const ProductDetailModal: React.FC = () => {
   const t = useT();
@@ -92,7 +94,7 @@ export const ProductDetailModal: React.FC = () => {
 
         <h2 className="detail-product-name">{t(selectedProduct.name)}</h2>
         <div className="detail-product-price">
-          {formatPrice(selectedProduct.price * quantity)} zł
+          {formatPLN(selectedProduct.price * quantity)}
         </div>
 
         {isVersionB ? (
@@ -115,48 +117,28 @@ export const ProductDetailModal: React.FC = () => {
                 data-aoi="AOI_cel"
               >
                 <span className="btn-personalize-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                  </svg>
+                  <Icon name="edit" />
                 </span>
                 <span>{t('Personalizuj')}</span>
               </button>
             )}
 
             {/* Wybór ilości ze stepperem */}
-            <div className="detail-quantity-bar">
-              <button
-                type="button"
-                className="qty-btn qty-btn-minus"
-                disabled={quantity <= 1}
-                onClick={(e) => {
-                  eventLogger.logTouch('AOI_cel', 'Zmniejsz ilość [-]', e, currentScreen);
-                  setQuantity((q) => Math.max(1, q - 1));
-                }}
-                data-aoi="AOI_cel"
-                aria-label={t('Zmniejsz ilość')}
-                title={t('Zmniejsz ilość')}
-              >
-                <span className="qty-symbol" aria-hidden="true">−</span>
-                <span className="qty-text-label">{t('Zmniejsz')}</span>
-              </button>
-              <span className="qty-number">{quantity}</span>
-              <button
-                type="button"
-                className="qty-btn qty-btn-plus"
-                onClick={(e) => {
-                  eventLogger.logTouch('AOI_cel', 'Zwiększ ilość [+]', e, currentScreen);
-                  setQuantity((q) => q + 1);
-                }}
-                data-aoi="AOI_cel"
-                aria-label={t('Zwiększ ilość')}
-                title={t('Zwiększ ilość')}
-              >
-                <span className="qty-symbol" aria-hidden="true">+</span>
-                <span className="qty-text-label">{t('Zwiększ')}</span>
-              </button>
-            </div>
+            <QuantityStepper
+              value={quantity}
+              min={1}
+              onDecrease={(e) => {
+                eventLogger.logTouch('AOI_cel', 'Zmniejsz ilość [-]', e, currentScreen);
+                setQuantity((q) => Math.max(1, q - 1));
+              }}
+              onIncrease={(e) => {
+                eventLogger.logTouch('AOI_cel', 'Zwiększ ilość [+]', e, currentScreen);
+                setQuantity((q) => q + 1);
+              }}
+              decreaseLabel="Zmniejsz ilość"
+              increaseLabel="Zwiększ ilość"
+              classNames={{ root: 'detail-quantity-bar', button: 'qty-btn', minus: 'qty-btn-minus', plus: 'qty-btn-plus', value: 'qty-number' }}
+            />
 
             {/* Najważniejsza akcja: Dodaj do zamówienia oraz Anuluj */}
             <div className="detail-footer-actions">

@@ -2,10 +2,11 @@ import React from 'react';
 import { pluralPl, useT } from '../../i18n';
 import { eventLogger } from '../../logger/eventLogger';
 import { useKioskStore } from '../../store/kioskStore';
-import { formatPrice } from '../../utils/formatPrice';
+import { formatPLN } from '../../utils/formatPrice';
 import { VisualIcon } from '../common/VisualIcon';
-import { IngredientIcon } from '../common/IngredientIcon';
 import { getComboProductLabel } from '../../data/products';
+import { Icon } from '../common/Icon';
+import { ComboElements } from '../common/ComboElements';
 
 export const ProductAddedModal: React.FC = () => {
   const t = useT();
@@ -67,7 +68,7 @@ export const ProductAddedModal: React.FC = () => {
           <h2 className="added-title">{t('Produkt dodany do zamówienia')}</h2>
           <p className="added-subtitle">{t('Łączna kwota została zaktualizowana')}</p>
 
-          <div className="added-total-amount">{formatPrice(total)} zł</div>
+          <div className="added-total-amount">{formatPLN(total)}</div>
 
           <div className="added-modal-actions">
             {isPaymentFlow ? (
@@ -119,9 +120,7 @@ export const ProductAddedModal: React.FC = () => {
         {/* Górna ikona sukcesu z ptaszkiem SVG */}
         <div className="added-header-status-b">
           <div className="added-check-circle-b" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
+            <Icon name="check" size={28} strokeWidth={3} color="#ffffff" />
           </div>
           <h2 className="added-heading-b">{t('Dodano do zamówienia')}</h2>
         </div>
@@ -137,62 +136,12 @@ export const ProductAddedModal: React.FC = () => {
                   <span className="added-card-mod-pill">{t('Zmodyfikowano')}</span>
                 )}
               </div>
-              <span className="added-card-item-price">+{formatPrice(itemPrice)} zł</span>
+              <span className="added-card-item-price">+{formatPLN(itemPrice)}</span>
             </div>
 
             {/* Elementy zestawu z ikonami SVG */}
             {isCombo && comboConfig && (
-              <div className="added-combo-elements-grid-b" aria-label={t('Elementy zestawu')}>
-                {/* 1. Burger */}
-                <div className="added-element-chip-b">
-                  <div className="added-chip-icon">
-                    <VisualIcon kind={addedItem.product.image} label={addedItem.product.name} photoKey={addedItem.product.id} />
-                  </div>
-                  <span className="added-chip-label">{t(addedItem.product.name)}</span>
-                </div>
-
-                {/* 2. Dodatek */}
-                <div className="added-element-chip-b">
-                  <div className="added-chip-icon">
-                    {comboConfig.side === 'frytki'
-                      ? <VisualIcon kind="fries" label="Frytki" />
-                      : <IngredientIcon id="salad" label="Sałatka" />}
-                  </div>
-                  <span className="added-chip-label">
-                    {comboConfig.side === 'frytki' ? t('Frytki') : t('Sałatka')}
-                  </span>
-                </div>
-
-                {/* 3. Sos */}
-                {comboConfig.sauce && (
-                  <div className="added-element-chip-b">
-                    <div className="added-chip-icon">
-                      <IngredientIcon id={comboConfig.sauce.id} label={comboConfig.sauce.name} />
-                    </div>
-                    <span className="added-chip-label">{t(comboConfig.sauce.name)}</span>
-                  </div>
-                )}
-
-                {/* 4. Napój */}
-                {comboConfig.drink && (
-                  <div className="added-element-chip-b">
-                    <div className="added-chip-icon">
-                      <VisualIcon kind={comboConfig.drink.image} label={comboConfig.drink.name} photoKey={comboConfig.drink.id} />
-                    </div>
-                    <span className="added-chip-label">{t(comboConfig.drink.name)}</span>
-                  </div>
-                )}
-
-                {/* 5. Ekstra deser (jeśli wybrano) */}
-                {comboConfig.extra && comboConfig.extra.id !== 'no-thanks' && (
-                  <div className="added-element-chip-b">
-                    <div className="added-chip-icon">
-                      <VisualIcon kind="category" label={comboConfig.extra.name} />
-                    </div>
-                    <span className="added-chip-label">{t(comboConfig.extra.name)}</span>
-                  </div>
-                )}
-              </div>
+              <ComboElements product={addedItem.product} combo={comboConfig} variant="chips" />
             )}
 
             {/* Pojedynczy produkt (nie zestaw) */}
@@ -219,7 +168,7 @@ export const ProductAddedModal: React.FC = () => {
             <span>{t('Razem w koszyku')}</span>
             <span className="added-total-count-b">({count} {t(pluralPl(count, 'pozycja', 'pozycje', 'pozycji'))})</span>
           </div>
-          <span className="added-total-price-b">{formatPrice(total)} zł</span>
+          <span className="added-total-price-b">{formatPLN(total)}</span>
         </div>
 
         {/* Przyciski akcji modala */}

@@ -2,7 +2,7 @@ import React from 'react';
 import { useKioskStore } from '../../store/kioskStore';
 import { eventLogger } from '../../logger/eventLogger';
 import { BottomBar } from '../common/BottomBar';
-import { formatPrice } from '../../utils/formatPrice';
+import { formatPLN } from '../../utils/formatPrice';
 import { useT } from '../../i18n';
 
 export const DonationScreen: React.FC = () => {
@@ -16,7 +16,7 @@ export const DonationScreen: React.FC = () => {
   const roundAmount = roundDiff > 0 ? roundDiff : 1.00;
 
   const handleRoundDonation = (e: React.MouseEvent) => {
-    eventLogger.logTouch('AOI_cel', `Wybór darowizny (zaokrąglenie): ${formatPrice(roundAmount)} zł`, e, 'donation');
+    eventLogger.logTouch('AOI_cel', `Wybór darowizny (zaokrąglenie): ${formatPLN(roundAmount)}`, e, 'donation');
     setDonation(roundAmount);
   };
 
@@ -55,7 +55,7 @@ export const DonationScreen: React.FC = () => {
             onClick={handleRoundDonation}
             data-aoi="AOI_cel"
           >
-            {t('Zaokrąglij')} {formatPrice(roundAmount)} zł
+            {t('Zaokrąglij')} {formatPLN(roundAmount)}
           </button>
 
           <span className="donation-or-separator">{t('lub')}</span>

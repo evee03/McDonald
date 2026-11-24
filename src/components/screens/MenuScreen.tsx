@@ -4,12 +4,14 @@ import { getComboProductLabel, menuCategories, products, type Product } from '..
 import { useT } from '../../i18n';
 import { eventLogger } from '../../logger/eventLogger';
 import { useKioskStore } from '../../store/kioskStore';
-import { formatPrice } from '../../utils/formatPrice';
+import { formatPLN } from '../../utils/formatPrice';
 import { AllergensScrollbar } from '../common/AllergensScrollbar';
 import { BottomBar } from '../common/BottomBar';
 import { DineOptionButton } from '../common/DineOptionButton';
 import { IngredientIcon } from '../common/IngredientIcon';
 import { VisualIcon } from '../common/VisualIcon';
+import { Icon } from '../common/Icon';
+import { BrandLogo } from '../common/BrandLogo';
 
 export const MenuScreen: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -140,7 +142,7 @@ export const MenuScreen: React.FC = () => {
   };
 
   const handleProductClick = (product: Product, e: React.MouseEvent) => {
-    eventLogger.logTouch('AOI_cel', `Wybór produktu: ${product.name} (${formatPrice(product.price)} zł)`, e, 'menu');
+    eventLogger.logTouch('AOI_cel', `Wybór produktu: ${product.name} (${formatPLN(product.price)})`, e, 'menu');
     if (activeCategory === 'zestawy' && product.canBeCombo) {
       startComboBuilder(product, undefined, 1);
     } else {
@@ -255,7 +257,7 @@ export const MenuScreen: React.FC = () => {
           {isVersionB && <header className="menu-b-header">
             <div className="menu-b-header-brand">
               <div className="menu-b-header-left">
-                <span className="menu-b-logo" aria-label="Logo"><span className="logo-letter">M</span></span>
+                <span className="menu-b-logo" aria-label="Logo"><BrandLogo className="logo-letter" /></span>
                 <h1>{t('Menu Główne')}</h1>
               </div>
               <DineOptionButton sourceScreen="menu" />
@@ -274,11 +276,7 @@ export const MenuScreen: React.FC = () => {
                 {searchResults.length === 0 ? (
                   <div className="menu-b-no-results">
                     <div className="menu-b-no-results-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="11" cy="11" r="7" />
-                        <line x1="16.5" y1="16.5" x2="21" y2="21" />
-                        <line x1="8" y1="11" x2="14" y2="11" strokeWidth="2" />
-                      </svg>
+                      <Icon name="search-empty" size={36} />
                     </div>
                     <h3 className="menu-b-no-results-title">
                       {t('Brak wyników dla')} <span className="menu-b-no-results-query">„{searchQuery}”</span>
@@ -304,7 +302,7 @@ export const MenuScreen: React.FC = () => {
                       <div key={product.id} className="product-card-tile" onClick={(e) => handleProductClick(product, e)} data-aoi="AOI_cel">
                         <div className="card-visual-wrapper"><VisualIcon label={product.name} kind={product.image} photoKey={product.id} /></div>
                         <div className="card-title-text">{t(product.name)}</div>
-                        <div className="card-price-value">{formatPrice(product.price)} zł</div>
+                        <div className="card-price-value">{formatPLN(product.price)}</div>
                       </div>
                     ))}
                   </div>
@@ -406,7 +404,7 @@ export const MenuScreen: React.FC = () => {
                         {product.isNew && <span className="product-badge-new">{t('Nowość!')}</span>}
                         <div className="card-visual-wrapper"><VisualIcon label={product.name} kind={product.image} photoKey={product.id} /></div>
                         <div className="card-title-text">{t(product.name)}</div>
-                        <div className="card-price-value">{formatPrice(product.price)} zł</div>
+                        <div className="card-price-value">{formatPLN(product.price)}</div>
                       </div>
                     ))}
                   </div>
@@ -440,7 +438,7 @@ export const MenuScreen: React.FC = () => {
                           : <VisualIcon label={product.name} kind={product.image} photoKey={product.id} />}
                       </div>
                       <div className="card-title-text">{t(activeCategory === 'zestawy' ? getComboProductLabel(product.name) : product.name)}</div>
-                      <div className="card-price-value">{formatPrice(product.price)} zł</div>
+                      <div className="card-price-value">{formatPLN(product.price)}</div>
                     </div>
                   ))}
                 </div>
@@ -459,10 +457,7 @@ export const MenuScreen: React.FC = () => {
               data-aoi="AOI_wstecz"
               title={t('Wróć do menu')}
             >
-              <svg className="menu-b-back-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M19 12H5" />
-                <path d="M12 19l-7-7 7-7" />
-              </svg>
+              <Icon name="arrow-left" size={18} strokeWidth={2.4} className="menu-b-back-icon" />
               <span>{t('Wróć do menu')}</span>
             </button>
           )}
@@ -514,10 +509,7 @@ export const MenuScreen: React.FC = () => {
                 title={isKeyboardOpen ? t('Schowaj klawiaturę') : t('Otwórz klawiaturę')}
                 data-aoi="AOI_cel"
               >
-                <svg className="menu-b-search-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="10.8" cy="10.8" r="6.6" fill="none" stroke="currentColor" strokeWidth="2.4" />
-                  <path d="m16 16 4.2 4.2" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-                </svg>
+                <Icon name="search" size={20} strokeWidth={2.4} className="menu-b-search-icon" />
                 <span>{t('Szukaj')}</span>
               </button>
             </div>
@@ -577,11 +569,7 @@ export const MenuScreen: React.FC = () => {
                   }}
                   data-aoi="AOI_cel"
                 >
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
-                    <line x1="18" y1="9" x2="12" y2="15" />
-                    <line x1="12" y1="9" x2="18" y2="15" />
-                  </svg>
+                  <Icon name="backspace" size={22} />
                 </button>
               </div>
               <div className="menu-b-keyboard-row menu-b-keyboard-row-bottom">
@@ -595,10 +583,7 @@ export const MenuScreen: React.FC = () => {
                   data-aoi="AOI_cel"
                   title={t('Wyczyść')}
                 >
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <polyline points="3 6 5 6 21 6" />
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                  </svg>
+                  <Icon name="trash" />
                   <span>{t('Wyczyść')}</span>
                 </button>
                 <button
@@ -620,9 +605,7 @@ export const MenuScreen: React.FC = () => {
                   data-aoi="AOI_cel"
                   title={t('Gotowe')}
                 >
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
+                  <Icon name="check" size={18} strokeWidth={2.5} />
                   <span>{t('Gotowe')}</span>
                 </button>
               </div>

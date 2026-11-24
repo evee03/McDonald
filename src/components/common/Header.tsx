@@ -3,6 +3,7 @@ import { useKioskStore } from '../../store/kioskStore';
 import { eventLogger } from '../../logger/eventLogger';
 import { useT } from '../../i18n';
 import { DineOptionButton } from './DineOptionButton';
+import { BrandLogo } from './BrandLogo';
 
 interface HeaderProps {
   title?: string;
@@ -39,7 +40,7 @@ export const Header: React.FC<HeaderProps> = ({ title, showBack, onBack, rightAc
           </button>
         )}
         <div className="header-logo" title="Logo neutralne">
-          <span className="logo-letter">M</span>
+          <BrandLogo className="logo-letter" />
         </div>
         {title && <h1 className="header-title">{t(title)}</h1>}
       </div>
