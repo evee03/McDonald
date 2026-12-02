@@ -1117,7 +1117,7 @@ textarea {
 
 .hub-featured-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 24px;
 }
@@ -1155,7 +1155,7 @@ textarea {
 
 .hub-promo-products-row {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -1177,8 +1177,13 @@ textarea {
 
 .products-3col-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+}
+
+/* Wersja A: dwa produkty w wierszu. */
+.kiosk-version-a .products-3col-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .empty-category-message {
@@ -4411,6 +4416,45 @@ body,
 .card-visual-wrapper .visual-icon-svg {
   width: 88px;
   height: 66px;
+}
+
+/* Wersja A: grafika nie może rozpychać wąskiego kafelka (np. gdy widać pasek przewijania). */
+.kiosk-version-a .product-card-tile .card-visual-wrapper {
+  width: 100%;
+}
+
+.kiosk-version-a .product-card-tile .card-visual-wrapper > *,
+.kiosk-version-a .product-card-tile .visual-icon-svg {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Wersja A: kreator zestawu — dwie karty w wierszu na każdym kroku, bez wychodzenia poza ekran. */
+.kiosk-version-a .combo-cards-2col,
+.kiosk-version-a .sauces-grid-layout,
+.kiosk-version-a .drinks-grid-layout,
+.kiosk-version-a .combo-elements-horizontal-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.kiosk-version-a .combo-choice-scroll-body {
+  padding-inline: 2px;
+}
+
+.kiosk-version-a .combo-step-content-area {
+  min-width: 0;
+}
+
+.kiosk-version-a .combo-choice-box .choice-visual {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.kiosk-version-a .combo-choice-box .choice-visual > *,
+.kiosk-version-a .combo-choice-box .visual-icon-svg {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card-visual-wrapper .ingredient-visual {
